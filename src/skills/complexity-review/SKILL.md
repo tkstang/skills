@@ -4,12 +4,11 @@ description: Use when a plan, design, implementation, skill, prompt, or workflow
 license: MIT
 compatibility: Agent Skills baseline; instruction-only, with no language runtime or package dependencies. Uses git, when the target is in a repository, for commit-range targets and history checks.
 argument-hint: '[target ...] [--out <path>]'
-disable-model-invocation: true
 user-invocable: true
 allowed-tools: Read Glob Grep Bash(git diff:*) Bash(git log:*) Bash(git show:*) Bash(git status:*) Bash(git ls-files:*) AskUserQuestion
 metadata:
   author: Thomas Stang
-  version: '1.0.3'
+  version: '1.0.4'
 ---
 
 # Complexity Review
@@ -43,7 +42,7 @@ Do not use when:
 
 Resolve from the user request or host-supplied arguments:
 
-- **target** (optional, repeatable): files, directories, a git range such as `main..HEAD`, or a project directory containing plan, design, or spec documents. If absent, use the artifact the conversation is already about. If there is no such artifact, ask for one. Files changed in the same commits or working tree, including untracked files, are candidate context. Include them only when they implement, support, verify, document, or were introduced because of the target.
+- **target** (optional, repeatable): files, directories, a git range such as `main..HEAD`, or a project directory containing plan, design, or spec documents. If absent, use the artifact identified by the conversation or review brief. If no artifact is identifiable, ask the user for one when they are available. In a delegated run without a user, report the missing target to the delegating agent and finish. Files changed in the same commits or working tree, including untracked files, are candidate context. Include them only when they implement, support, verify, document, or were introduced because of the target.
 - **--out `<path>`** (optional): write the full report to this path and give a short summary in chat.
 
 Output rules:

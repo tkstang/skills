@@ -48,13 +48,17 @@ A fixed-shape report:
 
 - **target** — files, directories, a git range such as `main..HEAD`, or a
   project directory containing plan, design, or spec documents. With no
-  target, the skill reviews the artifact the conversation is already about.
+  target, the skill reviews the artifact the conversation or review brief
+  identifies. If it cannot identify one, it asks you for a target; a delegated
+  reviewer with no user reports the missing target to the agent that assigned
+  the review and stops.
 - **--out** — write the full report to a path and summarize in chat.
 
 Without `--out` the report is delivered inline. A target path is never treated
 as an output destination. If the request asks to save the review without naming
 a path, the review still runs inline and says that no file was written.
-Conversational prompts work too:
+
+You can also ask for a review in plain language.
 
 ```
 Before I implement this plan, run a complexity review on it.
@@ -63,6 +67,9 @@ Before I implement this plan, run a complexity review on it.
 ```
 This recon skill started as a one-hour prose task and turned into schemas, three scripts, and a test suite. Is any of that earning its keep?
 ```
+
+Claude Code can load the skill when a prompt calls for a complexity review,
+including a prompt that assigns the review to a subagent.
 
 ## How it judges
 
@@ -78,7 +85,6 @@ total lifecycle cost. The full method lives in the skill file itself,
 
 ## Limitations
 
-- Model invocation is disabled; the skill runs only when you ask for it. It is
-  not a lifecycle gate.
+- The skill runs on demand as a standalone review.
 - It judges necessity, not correctness. Pair it with a code or artifact review
   when you need both.
