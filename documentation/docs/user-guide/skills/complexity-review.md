@@ -48,7 +48,10 @@ A fixed-shape report:
 
 - **target** — files, directories, a git range such as `main..HEAD`, or a
   project directory containing plan, design, or spec documents. With no
-  target, the skill reviews the artifact the conversation is already about.
+  target, the skill reviews the artifact the conversation or review brief
+  identifies. If it cannot identify one, it asks you for a target; a delegated
+  reviewer with no user reports the missing target to the agent that assigned
+  the review and stops.
 - **--out** — write the full report to a path and summarize in chat.
 
 Without `--out` the report is delivered inline. A target path is never treated
