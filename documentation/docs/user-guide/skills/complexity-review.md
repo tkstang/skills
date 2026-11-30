@@ -54,8 +54,8 @@ A fixed-shape report:
 Without `--out` the report is delivered inline. A target path is never treated
 as an output destination. If the request asks to save the review without naming
 a path, the review still runs inline and says that no file was written.
-Claude Code can also load the skill when a prompt calls for a complexity review,
-including a prompt that assigns the review to a subagent.
+
+You can also ask for a review in plain language.
 
 ```
 Before I implement this plan, run a complexity review on it.
@@ -64,6 +64,9 @@ Before I implement this plan, run a complexity review on it.
 ```
 This recon skill started as a one-hour prose task and turned into schemas, three scripts, and a test suite. Is any of that earning its keep?
 ```
+
+Claude Code can load the skill when a prompt calls for a complexity review,
+including a prompt that assigns the review to a subagent.
 
 ## How it judges
 
@@ -79,5 +82,6 @@ total lifecycle cost. The full method lives in the skill file itself,
 
 ## Limitations
 
+- Project lifecycle gates require separate configuration.
 - It judges necessity, not correctness. Pair it with a code or artifact review
   when you need both.
