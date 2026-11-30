@@ -85,6 +85,6 @@ total lifecycle cost. The full method lives in the skill file itself,
 
 ## Limitations
 
-- Project lifecycle gates require separate configuration.
+- The skill runs on demand as a standalone review.
 - It judges necessity, not correctness. Pair it with a code or artifact review
   when you need both.
