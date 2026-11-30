@@ -54,7 +54,8 @@ A fixed-shape report:
 Without `--out` the report is delivered inline. A target path is never treated
 as an output destination. If the request asks to save the review without naming
 a path, the review still runs inline and says that no file was written.
-Conversational prompts work too:
+Claude Code can also load the skill when a prompt calls for a complexity review,
+including a prompt that assigns the review to a subagent.
 
 ```
 Before I implement this plan, run a complexity review on it.
@@ -78,7 +79,5 @@ total lifecycle cost. The full method lives in the skill file itself,
 
 ## Limitations
 
-- Model invocation is disabled; the skill runs only when you ask for it. It is
-  not a lifecycle gate.
 - It judges necessity, not correctness. Pair it with a code or artifact review
   when you need both.

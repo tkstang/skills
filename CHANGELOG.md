@@ -129,6 +129,10 @@
 
 ### Fixed
 
+- `complexity-review` 1.0.4 allows Claude Code to load the skill without a slash
+  command. Delegated reviewers report a missing target to the agent that assigned
+  the review.
+
 - Session Toolkit renders a queued Claude Code prompt once when the captured
   records include its delivery. API request snapshots stay available as raw
   records and are omitted from the conversation.
