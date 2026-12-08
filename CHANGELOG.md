@@ -132,9 +132,9 @@
 - `seshtk-cli` 1.1.1 (`session` 0.9.2) names Session Toolkit 0.2.0 as its verified
   baseline and in its install and `npx` commands. They still named 0.1.0, which
   cannot read a transcript backward. The root README, the package README and the
-  Session Toolkit, installation and Session plugin guides now name 0.2.0 as well.
-  A repository test now fails when any of them names a version other than the
-  package's.
+  guides under `documentation/docs/` now name 0.2.0 as well. A repository test
+  now fails when an install pin or verified baseline in the READMEs,
+  `documentation/docs/` or `src/skills/` names a version other than the package's.
 
 - `complexity-review` 1.0.4 allows Claude Code to load the skill without a slash
   command. Delegated reviewers report a missing target to the agent that assigned
