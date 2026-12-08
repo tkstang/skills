@@ -424,7 +424,20 @@ describe('generated output drift guard', () => {
     expect(workflow).toContain('git cat-file -e "$BASE_SHA^{commit}"');
     expect(workflow).toContain('git merge-base "$BASE_SHA" "$HEAD_SHA"');
     expect(workflow).toContain('--base-ref "$MERGE_BASE"');
-    expect(workflow).toContain('edited');
+  });
+
+  it('starts no PR workflow on a title or body edit', async () => {
+    // An `edited` run skips every job. The ruleset on main then reports the
+    // required `static` check as expected and blocks the merge.
+    for (const name of ['validate.yml', 'docs-ci.yml', 'session-toolkit.yml']) {
+      const workflow = await readFile(
+        new URL(`../../.github/workflows/${name}`, import.meta.url),
+        'utf8',
+      );
+      const types = workflow.match(/^ +types: *\[(.*)\]$/m)?.[1];
+      expect(types, name).toBeDefined();
+      expect((types ?? '').split(/, */), name).not.toContain('edited');
+    }
   });
 
   it('fails build:check on stale generated output and permits restoration', async () => {

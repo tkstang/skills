@@ -54,7 +54,15 @@ run `pnpm run build`, inspect the generated diff, then repeat the checks. See
 Draft PRs skip both Validate jobs, Docs CI and Session Toolkit archive/consumer jobs before runner allocation. All three normal PR workflows preserve their existing base-branch coverage and include `ready_for_review`. Opening, reopening,
 synchronizing or marking a PR ready runs the eligible checks, with the Toolkit
 input selection above still applied.
-Changing the base branch of a ready PR also runs them; title and body edits do not. Ignored edits use separate concurrency groups and distinct job-name expressions, so they cannot cancel pending checks or replace failed verification with a skipped check. GitHub can display the raw name expression for a skipped job; the normal verification names apply when those jobs run.
+Title edits, body edits and base-branch changes start no run. After changing the
+base branch of a ready PR, push a commit or close and reopen the PR to run the
+checks against the new base. The workflows leave out the `edited` event on
+purpose: a run whose jobs are all skipped becomes the newest Validate run on the
+commit, and the ruleset on `main` then reports the required `static` check as
+expected and blocks the merge. Draft runs use separate concurrency groups and
+job-name expressions, so they cannot cancel pending checks or replace failed
+verification with a skipped check. GitHub can display the raw name expression
+for a skipped job; the normal verification names apply when those jobs run.
 The `validate` job still runs on every push to `main`.
 
 PR-only policies are additional gates, not implied by the command set above.
