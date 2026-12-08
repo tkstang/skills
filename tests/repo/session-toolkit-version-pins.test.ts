@@ -22,6 +22,8 @@ const AUTHORED_ROOTS = [
 const SESHTK_CLI_SKILL = 'src/skills/seshtk-cli/SKILL.md';
 
 const SEMVER = String.raw`\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?`;
+// Bold or code formatting around the version.
+const MARKUP = '[*`]*';
 const STATEMENTS = [
   {
     kind: 'install pin',
@@ -30,14 +32,14 @@ const STATEMENTS = [
   {
     kind: 'verified baseline',
     pattern: new RegExp(
-      String.raw`verified\s+baseline(?:\s+is)?\s+\**(${SEMVER})`,
+      String.raw`verified\s+baseline(?:\s+is)?\s+${MARKUP}(${SEMVER})`,
       'gi',
     ),
   },
   {
     kind: 'verified baseline',
     pattern: new RegExp(
-      String.raw`version\s+(${SEMVER})\s+is\s+the\s+verified\s+baseline`,
+      String.raw`version\s+${MARKUP}(${SEMVER})${MARKUP}\s+is\s+the\s+verified\s+baseline`,
       'gi',
     ),
   },
