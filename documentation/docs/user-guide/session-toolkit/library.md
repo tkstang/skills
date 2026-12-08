@@ -10,7 +10,7 @@ argument parsing or response envelopes. Install it into an application running
 Node.js 22 or later:
 
 ```sh
-npm install @tkstang/session-toolkit@0.1.0
+npm install @tkstang/session-toolkit@0.2.0
 ```
 
 Import only from `@tkstang/session-toolkit`. Internal parser and activity modules

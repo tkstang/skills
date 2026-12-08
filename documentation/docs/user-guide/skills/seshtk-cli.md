@@ -44,20 +44,20 @@ Explaining a command or showing an example requires no CLI installation and
 reads no session data. Executing a workflow requires:
 
 - Node.js **22 or later** on the host where the operation will run.
-- The external `@tkstang/session-toolkit` CLI. The verified baseline is **0.1.0**;
+- The external `@tkstang/session-toolkit` CLI. The verified baseline is **0.2.0**;
   another version must pass version, schema, provider, and capability checks.
 
 Installing the skill does not install this package. If the CLI is missing, the
 agent reports the prerequisite and offers the pinned installation command:
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.1.0
+npm install --global @tkstang/session-toolkit@0.2.0
 ```
 
 An explicitly selected one-off alternative is:
 
 ```sh
-npx --package=@tkstang/session-toolkit@0.1.0 -- seshtk capabilities --json
+npx --package=@tkstang/session-toolkit@0.2.0 -- seshtk capabilities --json
 ```
 
 Both installation and `npx` can download packages. The agent uses existing

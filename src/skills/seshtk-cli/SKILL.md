@@ -3,9 +3,9 @@ name: seshtk-cli
 description: Use when the user asks to use or understand seshtk, the Session Toolkit CLI, for local coding-agent session identity, discovery, search, transcript reads, Markdown export, activity capture, or Codex evidence. Also use for CLI capability checks and troubleshooting. Keep explanation-only questions independent of CLI availability.
 metadata:
   author: Thomas Stang
-  version: '1.1.0'
+  version: '1.1.1'
 license: MIT
-compatibility: Instruction-only skill; executing workflows requires Node.js 22+ and the external @tkstang/session-toolkit CLI. Verified baseline 0.1.0.
+compatibility: Instruction-only skill; executing workflows requires Node.js 22+ and the external @tkstang/session-toolkit CLI. Verified baseline 0.2.0.
 disable-model-invocation: false
 user-invocable: true
 ---
@@ -47,13 +47,13 @@ and point to [Node.js installation](https://nodejs.org/en/download). If `seshtk`
 is missing, provide the selected baseline installation command:
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.1.0
+npm install --global @tkstang/session-toolkit@0.2.0
 ```
 
 An explicit alternative is:
 
 ```sh
-npx --package=@tkstang/session-toolkit@0.1.0 -- seshtk capabilities --json
+npx --package=@tkstang/session-toolkit@0.2.0 -- seshtk capabilities --json
 ```
 
 Installation and `npx` may download packages. Do not install, upgrade, or fetch a
@@ -75,7 +75,7 @@ The version command returns `data.version`. Capabilities returns
 `data.package` (`@tkstang/session-toolkit`), `data.version`,
 `data.schema_version` (`1`), `data.node`, `data.capabilities` (an array of
 versioned IDs), and `data.providers`. Require the operation's capability below
-and the selected provider where applicable. Version 0.1.0 is the verified
+and the selected provider where applicable. Version 0.2.0 is the verified
 baseline; accept another version only after checking this contract and the
 required capabilities. Missing/incompatible prerequisites block the dependent
 operation. Give the [package's install/update guidance](https://github.com/tkstang/skills/tree/main/packages/session-toolkit#readme)
