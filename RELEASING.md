@@ -229,7 +229,12 @@ separate PR is merged.
 `packages/session-toolkit/CHANGELOG.md`. Keep the root `CHANGELOG.md` current
 as well. When selecting a new package release, update the explicit package
 version in install and npx examples in the root README, package README, and
-`documentation/docs/user-guide/session-toolkit/` together. Use
+`documentation/docs/user-guide/session-toolkit/` together. Update the
+`seshtk-cli` skill in the same change: check its instructions against the new
+CLI, then update its install commands and verified baseline, the same
+statements in its guide and in the installation and Session plugin guides, and
+its version. `tests/repo/session-toolkit-version-pins.test.ts` fails while any
+of these names another version. Use
 `session-toolkit-vX.Y.Z`; the existing standalone `vX.Y.Z`,
 `session-v*` and `consensus-v*` streams retain their meanings.
 

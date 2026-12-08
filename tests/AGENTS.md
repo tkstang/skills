@@ -18,7 +18,7 @@ Tests are organized by domain. Add new tests under the matching domain directory
 
 | Directory | What lives here |
 | --------- | --------------- |
-| `tests/repo/` | Repository invariants: layout, docs presence, plugin manifests, marketplace manifests, package metadata, skill frontmatter, README scope. |
+| `tests/repo/` | Repository invariants: layout, docs presence, plugin manifests, marketplace manifests, package metadata, skill frontmatter, README scope, Session Toolkit version pins. |
 | `tests/release/` | Release and versioning: version bump scripts, validate script behavior, smoke-test script. |
 | `tests/tooling/` | Test tooling and build guards: no-node-test-runner policy, vitest config check, generated-output drift guard. |
 | `tests/helpers/` | Shared test utilities: subprocess execution, temp dirs, fixture-bin PATH, JSONL parsing, repo root resolution, JSON reading, consensus JSON block extraction. Not test files — no `.test.ts` here. |
