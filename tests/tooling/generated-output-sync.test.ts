@@ -3,6 +3,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   rename,
   rm,
   writeFile,
@@ -429,14 +430,15 @@ describe('generated output drift guard', () => {
   it('starts no PR workflow on a title or body edit', async () => {
     // An `edited` run skips every job. The ruleset on main then reports the
     // required `static` check as expected and blocks the merge.
-    for (const name of ['validate.yml', 'docs-ci.yml', 'session-toolkit.yml']) {
-      const workflow = await readFile(
-        new URL(`../../.github/workflows/${name}`, import.meta.url),
-        'utf8',
-      );
-      const types = workflow.match(/^ +types: *\[(.*)\]$/m)?.[1];
-      expect(types, name).toBeDefined();
-      expect((types ?? '').split(/, */), name).not.toContain('edited');
+    const workflows = new URL('../../.github/workflows/', import.meta.url);
+    const names = (await readdir(workflows)).filter((name) =>
+      /\.ya?ml$/.test(name),
+    );
+    expect(names).toContain('validate.yml');
+    for (const name of names) {
+      const workflow = await readFile(new URL(name, workflows), 'utf8');
+      // Comments may name the event; nothing else may.
+      expect(workflow.replace(/#.*$/gm, ''), name).not.toMatch(/\bedited\b/);
     }
   });
 
