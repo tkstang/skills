@@ -24,7 +24,7 @@ source, never a generated payload.
 TypeScript, Vitest, and esbuild are developer tooling only. Installed skills
 with bundled runtime still run committed Node ESM with no dependency installation
 step. The instruction-only `seshtk-cli` skill instead uses the external
-`@tkstang/session-toolkit` CLI (verified baseline 0.1.0); that execution
+`@tkstang/session-toolkit` CLI (verified baseline 0.2.0); that execution
 prerequisite is installed separately and is not part of its generated payload.
 
 ### Build and shipping topology

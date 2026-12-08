@@ -119,7 +119,7 @@ or permissions.
 Align, Debrief, Sitrep, Next Steps, Explain Options, Must We, and Keep It Moving are
 instruction-only and have no runtime or package dependencies. The `seshtk-cli`
 member requires Node.js 22+ and the external `@tkstang/session-toolkit` package
-for execution (verified baseline 0.1.0). Installing the plugin does not install
+for execution (verified baseline 0.2.0). Installing the plugin does not install
 that CLI; explanations need no CLI installation, and the skill does not
 automatically download it.
 

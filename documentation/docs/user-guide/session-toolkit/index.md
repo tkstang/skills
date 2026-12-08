@@ -14,7 +14,7 @@ read a bounded transcript, or save a sanitized Markdown copy.
 Requires Node.js 22 or later. Release checks run on Node 22.0.0 and 24.
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.1.0
+npm install --global @tkstang/session-toolkit@0.2.0
 seshtk --version
 seshtk search -p 'deployment failed' --literal --since 7d
 ```

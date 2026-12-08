@@ -229,7 +229,16 @@ separate PR is merged.
 `packages/session-toolkit/CHANGELOG.md`. Keep the root `CHANGELOG.md` current
 as well. When selecting a new package release, update the explicit package
 version in install and npx examples in the root README, package README, and
-`documentation/docs/user-guide/session-toolkit/` together. Use
+`documentation/docs/user-guide/session-toolkit/` together. Update the
+`seshtk-cli` skill in the same change: check its instructions against the new
+CLI, then update its install commands, its verified baseline and its version.
+`tests/repo/session-toolkit-version-pins.test.ts` fails while any install pin
+or verified-baseline statement in the READMEs, `documentation/docs/` or
+`src/skills/` names another version. It reads three baseline phrasings:
+"verified baseline X", "verified baseline is X" and "version X is the verified
+baseline", with or without bold or code formatting on the version. Write new
+baseline statements in one of them. Between that merge and publication, these
+statements name a version the registry does not have yet. Use
 `session-toolkit-vX.Y.Z`; the existing standalone `vX.Y.Z`,
 `session-v*` and `consensus-v*` streams retain their meanings.
 

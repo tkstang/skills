@@ -96,7 +96,7 @@ availability claim.
 
 - Node.js 22 or newer.
 - `seshtk-cli` (standalone or Session member): the external
-  `@tkstang/session-toolkit` CLI for execution, with verified baseline 0.1.0.
+  `@tkstang/session-toolkit` CLI for execution, with verified baseline 0.2.0.
   Installing the skill/plugin does not install this package. The skill checks
   version, schema, and required capabilities; it never downloads, installs, or
   upgrades without authorization. Explanations need no CLI installation. See the
