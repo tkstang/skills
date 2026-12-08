@@ -3,7 +3,7 @@ name: seshtk-cli
 description: Use when the user asks to use or understand seshtk, the Session Toolkit CLI, for local coding-agent session identity, discovery, search, transcript reads, Markdown export, activity capture, or Codex evidence. Also use for CLI capability checks and troubleshooting. Keep explanation-only questions independent of CLI availability.
 metadata:
   author: Thomas Stang
-  version: "1.1.1"
+  version: '1.1.1'
 license: MIT
 compatibility: Instruction-only skill; executing workflows requires Node.js 22+ and the external @tkstang/session-toolkit CLI. Verified baseline 0.2.0.
 disable-model-invocation: false
