@@ -3,6 +3,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   rename,
   rm,
   writeFile,
@@ -424,7 +425,21 @@ describe('generated output drift guard', () => {
     expect(workflow).toContain('git cat-file -e "$BASE_SHA^{commit}"');
     expect(workflow).toContain('git merge-base "$BASE_SHA" "$HEAD_SHA"');
     expect(workflow).toContain('--base-ref "$MERGE_BASE"');
-    expect(workflow).toContain('edited');
+  });
+
+  it('starts no PR workflow on a title or body edit', async () => {
+    // An `edited` run skips every job. The ruleset on main then reports the
+    // required `static` check as expected and blocks the merge.
+    const workflows = new URL('../../.github/workflows/', import.meta.url);
+    const names = (await readdir(workflows)).filter((name) =>
+      /\.ya?ml$/.test(name),
+    );
+    expect(names).toContain('validate.yml');
+    for (const name of names) {
+      const workflow = await readFile(new URL(name, workflows), 'utf8');
+      // Comments may name the event; nothing else may.
+      expect(workflow.replace(/#.*$/gm, ''), name).not.toMatch(/\bedited\b/);
+    }
   });
 
   it('fails build:check on stale generated output and permits restoration', async () => {

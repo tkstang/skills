@@ -2,7 +2,8 @@ name: Session Toolkit
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    # No `edited`: a title or body edit changes nothing this workflow checks.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
     tags: [session-toolkit-v*]
@@ -16,38 +17,34 @@ on:
 permissions:
   contents: read
 
-# Ready PR replacements share a group. Drafts and ignored edits stay isolated
-# from pending checks; ignored edits also use separate check names.
+# Ready PR replacements share a group. Drafts stay isolated from pending checks
+# and use separate check names.
 concurrency:
   group: >-
     session-toolkit-${{ inputs.release_tag || github.ref }}${{
     github.event_name == 'pull_request' &&
-    (github.event.pull_request.draft ||
-    (github.event.action == 'edited' && !github.event.changes.base.ref)) &&
+    github.event.pull_request.draft &&
     format('-ignored-{0}', github.run_id) ||
     ''
     }}
   cancel-in-progress: >-
     ${{
     github.event_name == 'pull_request' &&
-    !github.event.pull_request.draft &&
-    (github.event.action != 'edited' || github.event.changes.base.ref != null)
+    !github.event.pull_request.draft
     }}
 
 jobs:
   archive:
     name: >-
       ${{
-      github.event.action == 'edited' &&
-      !github.event.changes.base.ref &&
-      'Ignored PR edit (archive)' ||
+      github.event.pull_request.draft &&
+      'Draft PR (archive)' ||
       'archive'
       }}
     if: >-
       ${{
       github.event_name != 'pull_request' ||
-      (!github.event.pull_request.draft &&
-      (github.event.action != 'edited' || github.event.changes.base.ref))
+      !github.event.pull_request.draft
       }}
     runs-on: ubuntu-latest
     outputs:
@@ -128,17 +125,15 @@ jobs:
   consumer:
     name: >-
       ${{
-      github.event.action == 'edited' &&
-      !github.event.changes.base.ref &&
-      'Ignored PR edit (consumer)' ||
+      github.event.pull_request.draft &&
+      'Draft PR (consumer)' ||
       'consumer'
       }} (${{ matrix.node }})
     if: >-
       ${{
       needs.archive.outputs.relevant == 'true' &&
       (github.event_name != 'pull_request' ||
-      (!github.event.pull_request.draft &&
-      (github.event.action != 'edited' || github.event.changes.base.ref)))
+      !github.event.pull_request.draft)
       }}
     needs: archive
     runs-on: ubuntu-latest

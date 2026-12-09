@@ -2,7 +2,10 @@ name: Validate
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    # No `edited`: a title or body edit would start a run of skipped jobs, and
+    # the ruleset on main then reports the required `static` check as expected.
+    # After changing a PR's base, push or close and reopen it to run the checks.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches:
       - main
@@ -10,37 +13,32 @@ on:
 permissions:
   contents: read
 
-# Ready PR replacements share a group. Drafts and ignored edits stay isolated
-# from pending checks; ignored edits also use separate check names.
+# Ready PR replacements share a group. Drafts stay isolated from pending checks
+# and use separate check names.
 concurrency:
   group: >-
     ${{ github.workflow }}-${{ github.ref }}${{
     github.event_name == 'pull_request' &&
-    (github.event.pull_request.draft ||
-    (github.event.action == 'edited' && !github.event.changes.base.ref)) &&
+    github.event.pull_request.draft &&
     format('-ignored-{0}', github.run_id) ||
     ''
     }}
   cancel-in-progress: >-
     ${{
     github.event_name != 'pull_request' ||
-    (!github.event.pull_request.draft &&
-    (github.event.action != 'edited' || github.event.changes.base.ref != null))
+    !github.event.pull_request.draft
     }}
 
 jobs:
   validate:
     name: >-
       ${{
-      github.event.action == 'edited' &&
-      !github.event.changes.base.ref &&
-      'Ignored PR edit (validate)' ||
+      github.event.pull_request.draft &&
+      'Draft PR (validate)' ||
       'validate'
       }}
     if: >-
-      github.event_name == 'push' ||
-      (!github.event.pull_request.draft &&
-       (github.event.action != 'edited' || github.event.changes.base.ref))
+      github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     env:
       GIT_HOOKS: "0" # skip git-hook setup in CI
@@ -66,16 +64,14 @@ jobs:
   static:
     name: >-
       ${{
-      github.event.action == 'edited' &&
-      !github.event.changes.base.ref &&
-      'Ignored PR edit (static)' ||
+      github.event.pull_request.draft &&
+      'Draft PR (static)' ||
       'static'
       }}
     # PR policies share setup; keep individual checks visible after a failure.
     runs-on: ubuntu-latest
     if: >-
-      github.event_name == 'pull_request' && !github.event.pull_request.draft &&
-      (github.event.action != 'edited' || github.event.changes.base.ref)
+      github.event_name == 'pull_request' && !github.event.pull_request.draft
     env:
       GIT_HOOKS: "0"
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
