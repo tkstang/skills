@@ -218,7 +218,11 @@ describe('release-versioning', () => {
   });
 
   it.each([
-    ['session-toolkit-v1.0.0', 'Expected a namespaced plugin version tag'],
+    ['session-v', 'Expected a namespaced plugin version tag'],
+    [
+      'session-toolkit-v1.0.0',
+      'unknown plugin release target: session-toolkit',
+    ],
     ['session-v01.0.0', 'version must be semver'],
     ['consensus-v9999.0.0', 'does not match consensus plugin versions'],
   ])('rejects invalid or mismatched plugin tag %s', async (tag, message) => {

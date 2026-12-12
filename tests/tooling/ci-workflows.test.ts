@@ -207,6 +207,23 @@ describe('Tag Main against a local bare remote', () => {
     expect(git('cat-file', '-t', 'v0.2.11')).toBe('tag');
   });
 
+  it('fails when the push destination already has the next tag and leaves it intact', () => {
+    git('tag', 'v1.0.0', base);
+    const validated = commit();
+    git('push', '-q', 'origin', 'main');
+    // Model a tag arriving between fetch and push without timing a concurrent writer.
+    const destination = join(root, 'push.git');
+    git('init', '--bare', '-q', destination);
+    git('push', '-q', destination, `${base}:refs/tags/v1.0.1`);
+    git('remote', 'set-url', '--push', 'origin', destination);
+    const result = run('tag-main.ts', { SHA: validated });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('git push origin refs/tags/v1.0.1');
+    expect(git('ls-remote', '--tags', destination)).toBe(
+      `${base}\trefs/tags/v1.0.1`,
+    );
+  });
+
   it('reports an ancestry error instead of treating it as an uncovered commit', () => {
     git('tag', 'v1.0.0', 'HEAD:deleted.ts');
     const result = run('tag-main.ts', { SHA: base });
@@ -224,6 +241,9 @@ describe('Tag Main against a local bare remote', () => {
     expect(run('tag-main.ts', { SHA: 'main' }).stderr).toContain(
       'Expected a full commit SHA',
     );
+    const missing = run('tag-main.ts', { SHA: '1'.repeat(40) });
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain('git cat-file');
     git('remote', 'remove', 'origin');
     expect(run('tag-main.ts', { SHA: base }).stderr).toContain('git fetch');
   });

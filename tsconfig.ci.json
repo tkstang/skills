@@ -1,9 +1,11 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "types": ["node"],
     "paths": {}
   },
+  "exclude": [],
   "include": ["scripts/ci/**/*.ts", "scripts/select-session-toolkit-checks.ts"]
 }

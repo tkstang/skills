@@ -11,10 +11,10 @@ This scope inherits the root `AGENTS.md`. Run commands below from the repository
 
 ## GitHub Actions
 
-- Follow [Writing GitHub Actions with TypeScript](<~/Vault/03 - Areas/Engineering/Conventions/CI/Writing GitHub Actions with TypeScript.md>) or the [public convention](https://github.com/tkstang/foundations/blob/main/conventions/git-ci-release.md#external-typescript-workflow-logic). Keep events, permissions and step eligibility visible in YAML. Put decisions in dependency-free, erasable TypeScript under `scripts/ci/` with explicit `.ts` imports. The standalone selector below shares the Git checks.
+- Follow the [public TypeScript workflow convention](https://github.com/tkstang/foundations/blob/main/conventions/git-ci-release.md#external-typescript-workflow-logic). The companion vault guide is `03 - Areas/Engineering/Conventions/CI/Writing GitHub Actions with TypeScript.md`. Keep events, permissions and step eligibility visible in YAML. Put decisions in dependency-free, erasable TypeScript under `scripts/ci/` with explicit `.ts` imports. The standalone selector below shares the Git checks.
 - Run `pnpm run type-check:ci` (included in `pnpm run type-check`), `pnpm exec vitest run tests/tooling/ci-workflows.test.ts tests/tooling/session-toolkit-selection.test.ts tests/release/versioning.test.ts tests/release/validate-script.test.ts` and `actionlint`. Native execution needs Node 22.18+ on the 22 line. Keep installed `tsx` for the generator and manifest checker.
 - Keep separate lint and format steps and pass the catalog's generated roots to both. On plugin tags capture roots before building, then check tracked drift and the selected plugin's manifests.
-- Tag Main runs trusted workflow code on Node 26 and targets only the successful main push SHA. Test it exclusively against a disposable local remote. Keep `queue: max` and remove its file-specific actionlint exception when the linter understands it.
+- Tag Main runs trusted workflow code on Node 26 and targets only the successful main push SHA. An unavailable commit fails verification. A known commit outside main is skipped. Test tagging exclusively against a disposable local remote. Keep `queue: max` and remove its file-specific actionlint exception when the linter understands it.
 
 ## Session Toolkit CI selection
 

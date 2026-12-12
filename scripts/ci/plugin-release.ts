@@ -17,12 +17,12 @@ if (check === 'drift') {
   );
   console.log('Generated outputs match the checkout');
 } else if (check === 'tag') {
-  const match = /^(consensus|session)-(v[0-9][0-9A-Za-z.-]*)$/.exec(
+  const match = /^([a-z][a-z0-9-]*)-(v[0-9][0-9A-Za-z.-]*)$/.exec(
     process.env.GITHUB_REF_NAME ?? '',
   );
   if (!match) throw new Error('Expected a namespaced plugin version tag');
   const [, plugin, tag] = match;
-  // The manifest checker owns SemVer validation and uses tsx-resolved imports.
+  // The tsx-based manifest checker validates the plugin and SemVer.
   execFileSync(
     'pnpm',
     ['tsx', 'scripts/bump-version.ts', '--check-tag', tag, '--plugin', plugin],
