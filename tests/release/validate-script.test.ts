@@ -302,7 +302,6 @@ describe('validate-script', () => {
 
     assertOrdered(workflow, [
       'pnpm install --frozen-lockfile',
-      'pnpm tsx scripts/build-generated.ts --list-outputs > "$RUNNER_TEMP/generated-output-paths.txt"',
       'pnpm run build:check',
       'pnpm run type-check',
       'pnpm run test',
@@ -311,6 +310,24 @@ describe('validate-script', () => {
     ]);
     expect(workflow).not.toContain('pnpm run build\n');
     expect(workflow).not.toContain('git diff --exit-code');
+  });
+
+  it('keeps plugin drift and manifest checks on opposite sides of the verification suite', async () => {
+    const workflow = await readFile(
+      new URL('../../.github/workflows/release.yml', import.meta.url),
+      'utf8',
+    );
+    assertOrdered(workflow, [
+      'pnpm tsx scripts/build-generated.ts --list-outputs',
+      'pnpm run build\n',
+      'node scripts/ci/plugin-release.ts drift',
+      'pnpm run type-check',
+      'pnpm run build:check',
+      'pnpm run test',
+      'pnpm run validate',
+      'pnpm run smoke',
+      'node scripts/ci/plugin-release.ts tag',
+    ]);
   });
 
   it('every workflow action is SHA-pinned with a version comment', async () => {

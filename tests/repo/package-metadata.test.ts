@@ -36,6 +36,7 @@ describe('package-metadata', () => {
         'test:vitest',
         'toolkit:pack:check',
         'type-check',
+        'type-check:ci',
         'validate',
         'validate:internal-flags',
         'validate:skill-versions',
@@ -62,7 +63,10 @@ describe('package-metadata', () => {
       ),
     ).resolves.toBeUndefined();
     expect(packageJson.scripts?.['type-check']).toBe(
-      'tsc --noEmit && pnpm --filter @tkstang/session-toolkit type-check',
+      'pnpm run type-check:ci && tsc --noEmit && pnpm --filter @tkstang/session-toolkit type-check',
+    );
+    expect(packageJson.scripts?.['type-check:ci']).toBe(
+      'tsc -p tsconfig.ci.json',
     );
     expect(packageJson.scripts?.validate).toBe('tsx scripts/validate.ts');
     expect(packageJson.scripts?.['validate:skill-versions']).toBe(

@@ -400,9 +400,13 @@ describe('generated output drift guard', () => {
       new URL('../../.github/workflows/validate.yml', import.meta.url),
       'utf8',
     );
-    expect(workflow).toContain(
+    const [validate, policies] = workflow.split('\n  static:');
+    expect(validate).not.toContain('--list-outputs');
+    expect(policies).toContain(
       'pnpm tsx scripts/build-generated.ts --list-outputs',
     );
+    expect(policies).toContain('node scripts/ci/changed-files.ts lint');
+    expect(policies).toContain('node scripts/ci/changed-files.ts format');
     expect(workflow).not.toContain('scripts/build-generated.mjs');
   });
 
@@ -422,8 +426,7 @@ describe('generated output drift guard', () => {
       new URL('../../.github/workflows/validate.yml', import.meta.url),
       'utf8',
     );
-    expect(workflow).toContain('git cat-file -e "$BASE_SHA^{commit}"');
-    expect(workflow).toContain('git merge-base "$BASE_SHA" "$HEAD_SHA"');
+    expect(workflow).toContain('node scripts/ci/pr-range.ts');
     expect(workflow).toContain('--base-ref "$MERGE_BASE"');
   });
 

@@ -7,7 +7,7 @@ on:
       - "session-v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
@@ -16,6 +16,8 @@ jobs:
       GIT_HOOKS: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -26,19 +28,11 @@ jobs:
         run: pnpm tsx scripts/build-generated.ts --list-outputs > "$RUNNER_TEMP/generated-output-paths.txt"
       - run: pnpm run build
       - name: Verify generated outputs are committed
-        run: |
-          generated_outputs=()
-          while IFS= read -r file; do
-            generated_outputs+=("$file")
-          done < "$RUNNER_TEMP/generated-output-paths.txt"
-          git diff --exit-code -- "${generated_outputs[@]}"
+        run: node scripts/ci/plugin-release.ts drift "$RUNNER_TEMP/generated-output-paths.txt"
       - run: pnpm run type-check
       - run: pnpm run build:check
       - run: pnpm run test
       - run: pnpm run validate
       - run: pnpm run smoke
       - name: Verify selected plugin version
-        run: |
-          PLUGIN_NAME="${GITHUB_REF_NAME%%-v*}"
-          PLUGIN_VERSION="v${GITHUB_REF_NAME#*-v}"
-          pnpm tsx scripts/bump-version.ts --check-tag "$PLUGIN_VERSION" --plugin "$PLUGIN_NAME"
+        run: node scripts/ci/plugin-release.ts tag

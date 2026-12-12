@@ -11,7 +11,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 # One run at a time. queue: max keeps every pending run (the default keeps only
 # one and cancels the rest), so the newest validated commit is never dropped.
@@ -24,39 +24,23 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: main
+          # Load the helper from the trusted workflow revision, even for older runs.
+          ref: ${{ github.workflow_sha }}
+          # The helper fetches main and pushes only the new annotated tag.
+          persist-credentials: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
       - name: Tag the validated commit
         env:
           SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          set -euo pipefail
-          git fetch --force --tags origin
-          release_tags() { grep -E '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || true; }
-
-          if [ -n "$(git tag --points-at "$SHA" | release_tags)" ]; then
-            echo "$SHA already has a release tag"; exit 0
-          fi
-          if ! git merge-base --is-ancestor "$SHA" origin/main; then
-            echo "$SHA is not on main"; exit 0
-          fi
-          latest="$(git tag --list 'v*' --sort=-v:refname | release_tags | head -n 1)"
-          if [ -z "$latest" ]; then
-            echo "No existing vX.Y.Z tag to bump" >&2; exit 1
-          fi
-          # A run that finishes after a newer commit was tagged must not tag backwards.
-          if git merge-base --is-ancestor "$SHA" "$latest"; then
-            echo "$SHA is already covered by $latest"; exit 0
-          fi
-
-          IFS=. read -r major minor patch <<< "${latest#v}"
-          next="v${major}.${minor}.$((patch + 1))"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$next" -m "release $next" "$SHA"
-          git push origin "refs/tags/$next"
-          echo "Tagged $SHA as $next (previous: $latest)"
+        run: node scripts/ci/tag-main.ts
