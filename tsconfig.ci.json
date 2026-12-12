@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "types": ["node"],
+    "paths": {}
+  },
+  "include": ["scripts/ci/**/*.ts", "scripts/select-session-toolkit-checks.ts"]
+}

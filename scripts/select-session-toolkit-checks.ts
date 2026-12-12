@@ -1,5 +1,6 @@
-import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+
+import { git, mergeBase } from './ci/git.ts';
 
 // Runs directly with Node's native type stripping before dependency installation.
 // Keep this entrypoint dependency-free and use only erasable TypeScript syntax.
@@ -8,20 +9,15 @@ try {
   if (process.env.GITHUB_EVENT_NAME === 'pull_request') {
     const base = process.env.PR_BASE_SHA ?? '';
     const head = process.env.PR_HEAD_SHA ?? '';
-    for (const revision of [base, head]) {
-      if (!/^[0-9a-f]{40}$/.test(revision)) {
-        throw new Error('E_INVALID_PR_REVISION: Invalid PR revision');
-      }
-      execFileSync('git', ['cat-file', '-e', `${revision}^{commit}`]);
-    }
-    const comparison = execFileSync('git', ['merge-base', base, head], {
-      encoding: 'utf8',
-    }).trim();
+    const comparison = mergeBase(base, head);
     // Disable rename detection so both old and new paths are classified.
-    const changed = execFileSync(
-      'git',
-      ['diff', '--name-only', '--no-renames', '-z', comparison, head],
-      { encoding: 'utf8' },
+    const changed = git(
+      'diff',
+      '--name-only',
+      '--no-renames',
+      '-z',
+      comparison,
+      head,
     );
     relevant = changed.split('\0').some((path) => {
       if (!path) return false;

@@ -41,7 +41,10 @@ layouts and provider adapters.
 ## Verification
 
 Use current Node 22 LTS or newer for development and tests. The native TypeScript
-selector tests need built-in type stripping; the shipped consumer floor stays 22.0.0.
+workflow helpers and tests need built-in type stripping (22.18+ on Node 22).
+The shipped consumer floor stays 22.0.0. For workflow changes run `actionlint`
+and `pnpm run type-check:ci`. See [CI & Quality Gates](documentation/docs/engineering/operations/ci.md)
+for the offline Git tests and release boundaries.
 
 Run:
 

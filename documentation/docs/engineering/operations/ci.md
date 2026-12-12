@@ -73,6 +73,33 @@ and [Commit Conventions](../contributing/development/commit-conventions.md).
 Repository lint/format checks are changed-file scoped; do not format the entire
 tree to resolve a scoped PR failure.
 
+## Workflow helpers
+
+Keep triggers, permissions and job conditions in YAML. The helpers under
+`scripts/ci/` and the Session Toolkit selector run directly with Node.
+`pnpm run type-check` includes a separate check for erasable TypeScript.
+Use current Node 22 LTS (22.18 or later on that line) or newer for local checks.
+
+```bash
+actionlint
+pnpm run type-check:ci
+pnpm exec vitest run tests/tooling/ci-workflows.test.ts tests/tooling/session-toolkit-selection.test.ts tests/release/versioning.test.ts tests/release/validate-script.test.ts
+```
+
+The static job verifies the exact PR checkout and shares its merge base with
+the version, commit, lint and format checks. The two file checks read
+NUL-delimited Git paths and exclude the roots listed by the generator. Plugin
+release verification captures the same roots before rebuilding and checks
+tracked drift afterward. The generator and plugin manifest checker still use
+the installed `tsx` runtime.
+
+Tag Main runs the helper from the trusted workflow revision on Node 26. It
+fetches main and tags, checks ancestry and targets the SHA from the successful
+Validate push even if main has advanced. The offline tests use a disposable
+bare Git remote. Running the helper directly can push a real tag.
+Keep `queue: max` so concurrent completions wait their turn. The actionlint
+1.7.12 exception covers only that unrecognized key in Tag Main.
+
 ## Documentation build and deployment
 
 The docs app has its own dependencies and lockfile, including its pinned OAT

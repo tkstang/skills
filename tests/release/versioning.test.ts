@@ -181,7 +181,7 @@ describe('release-versioning', () => {
     );
     expect(workflow).toContain('consensus-v*');
     expect(workflow).toContain('session-v*');
-    expect(workflow).toContain('--plugin "$PLUGIN_NAME"');
+    expect(workflow).toContain('node scripts/ci/plugin-release.ts tag');
     expect(workflow).not.toContain('--plugin consensus');
 
     const pluginVersion = (
@@ -189,16 +189,12 @@ describe('release-versioning', () => {
     ).version as string;
     const releaseTag = `v${pluginVersion}`;
     const { stdout } = await execFile(
-      'pnpm',
-      [
-        'tsx',
-        'scripts/bump-version.ts',
-        '--check-tag',
-        releaseTag,
-        '--plugin',
-        'consensus',
-      ],
-      { cwd: repoRoot },
+      process.execPath,
+      ['scripts/ci/plugin-release.ts', 'tag'],
+      {
+        cwd: repoRoot,
+        env: { ...process.env, GITHUB_REF_NAME: `consensus-${releaseTag}` },
+      },
     );
     expect(stdout).toContain(
       `tag ${releaseTag} matches consensus plugin version ${pluginVersion}`,
@@ -209,20 +205,29 @@ describe('release-versioning', () => {
     ).version as string;
     const sessionTag = `v${sessionVersion}`;
     const sessionResult = await execFile(
-      'pnpm',
-      [
-        'tsx',
-        'scripts/bump-version.ts',
-        '--check-tag',
-        sessionTag,
-        '--plugin',
-        'session',
-      ],
-      { cwd: repoRoot },
+      process.execPath,
+      ['scripts/ci/plugin-release.ts', 'tag'],
+      {
+        cwd: repoRoot,
+        env: { ...process.env, GITHUB_REF_NAME: `session-${sessionTag}` },
+      },
     );
     expect(sessionResult.stdout).toContain(
       `tag ${sessionTag} matches session plugin version ${sessionVersion}`,
     );
+  });
+
+  it.each([
+    ['session-toolkit-v1.0.0', 'Expected a namespaced plugin version tag'],
+    ['session-v01.0.0', 'version must be semver'],
+    ['consensus-v9999.0.0', 'does not match consensus plugin versions'],
+  ])('rejects invalid or mismatched plugin tag %s', async (tag, message) => {
+    await expect(
+      execFile(process.execPath, ['scripts/ci/plugin-release.ts', 'tag'], {
+        cwd: repoRoot,
+        env: { ...process.env, GITHUB_REF_NAME: tag },
+      }),
+    ).rejects.toMatchObject({ stderr: expect.stringContaining(message) });
   });
 
   it('isValidSemver accepts release and prerelease versions only', () => {
