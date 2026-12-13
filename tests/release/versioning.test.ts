@@ -330,6 +330,7 @@ describe('release-versioning', () => {
       'src/skills/align/SKILL.md',
       'src/skills/author-skill/SKILL.md',
       'src/skills/babysit-pr/SKILL.md',
+      'src/skills/catch-up/SKILL.md',
       'src/skills/complexity-review/SKILL.md',
       'src/skills/consensus-create/SKILL.md',
       'src/skills/consensus-decide/SKILL.md',

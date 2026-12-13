@@ -4,6 +4,16 @@
 
 ### Added
 
+- `catch-up` 1.0.0, standalone and in `session` 0.9.3, is a read-only catch-up
+  that always says where the work stands, gives the next steps in a recommended
+  order with priorities and owners and enough context to act on each without
+  rereading the thread, and lays out each decision waiting on the
+  user with options, trade-offs and a recommendation, adding a briefing or
+  progress report when the thread needs one. When the part it needs has
+  dropped out of view, it pages back through the session's own transcript with
+  `seshtk read --from-end`, if installed, as far back as an accurate answer
+  needs.
+
 - `consensus` 0.2.14 registers three experimental extended providers,
   Antigravity (`antigravity`), Gemini CLI (`gemini`) and Factory Droid
   (`droid`). Each passed a live smoke test on 2026-11-21 (agy 1.5.13 on its

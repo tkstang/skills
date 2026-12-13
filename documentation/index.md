@@ -20,6 +20,7 @@
     - [Next Steps](docs/user-guide/skills/next-steps.md) — Turn the current situation into a justified recommendation without executing it.
     - [Explain Options](docs/user-guide/skills/explain-options.md) — Understand choices an agent already offered, with background, trade-offs, and a recommendation, without choosing or acting for you.
     - [Must We?](docs/user-guide/skills/must-we.md) — Decide whether a blocker, requirement, or proposed action is necessary and identify the smallest sufficient path.
+    - [Catch Up](docs/user-guide/skills/catch-up.md) — Get ready to act on a thread: the next steps and every decision waiting on you with options, trade-offs, and a recommendation, read-only.
     - [Keep It Moving (kim)](docs/user-guide/skills/kim.md) — Continue the current work, stop only on real blockers, explain them with confidence-rated recommendations, and hold irreversible actions for confirmation.
     - [Babysit PR](docs/user-guide/skills/babysit-pr.md) — Repair CI and review findings until a pull request is green, then report readiness without merging.
     - [Land PR](docs/user-guide/skills/land-pr.md) — Repair and verify a pull request, then merge its checked head and confirm the remote result.

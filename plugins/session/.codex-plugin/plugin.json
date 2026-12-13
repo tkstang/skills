@@ -1,7 +1,7 @@
 {
   "name": "session",
-  "version": "0.9.2",
-  "description": "Session alignment, status, debriefs, option explanations, necessity checks, next steps, keep-it-moving continuation, reorientation, handoffs, messaging, transcript workflows, retrospective review, and Session Toolkit CLI guidance.",
+  "version": "0.9.3",
+  "description": "Session alignment, status, debriefs, option explanations, necessity checks, next steps, catch-up briefings, keep-it-moving continuation, reorientation, handoffs, messaging, transcript workflows, retrospective review, and Session Toolkit CLI guidance.",
   "author": {
     "name": "Thomas Stang"
   },
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Session",
     "shortDescription": "Align on goals, understand choices and progress, choose next steps, and preserve sessions.",
-    "longDescription": "Session skills for aligning on goals, reporting current progress, explaining what happened and offered options, evaluating disputed requirements, recommending next actions, continuing work past non-blockers with Kim, rebuilding long-thread context, transferring work, exchanging addressed messages, inspecting and exporting supported local conversations, and reviewing bounded episodes. Fork to Destination prepares alpha native-fork instructions; seshtk-cli uses the separately installed Session Toolkit CLI.",
+    "longDescription": "Session skills for aligning on goals, reporting current progress, explaining what happened and offered options, evaluating disputed requirements, recommending next actions, catching up on decisions waiting on you, continuing work past non-blockers with Kim, rebuilding long-thread context, transferring work, exchanging addressed messages, inspecting and exporting supported local conversations, and reviewing bounded episodes. Fork to Destination prepares alpha native-fork instructions; seshtk-cli uses the separately installed Session Toolkit CLI.",
     "developerName": "Thomas Stang",
     "category": "Coding",
     "capabilities": ["Interactive", "Read", "Write"],

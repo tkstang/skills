@@ -272,6 +272,7 @@ describe('generated output drift guard', () => {
     expect(generatedOutputRoots).toContain('skills/next-steps');
     expect(generatedOutputRoots).toContain('skills/explain-options');
     expect(generatedOutputRoots).toContain('skills/kim');
+    expect(generatedOutputRoots).toContain('skills/catch-up');
     expect(generatedOutputRoots).toContain('skills/reorient');
     expect(generatedOutputRoots).toContain('skills/session-retro');
     expect(generatedOutputRoots).toContain('skills/session-observer');

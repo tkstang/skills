@@ -264,6 +264,23 @@ export const distributions: readonly DistributionDeclaration[] = [
     ],
   },
   {
+    owner: 'catch-up',
+    source: 'src/skills/catch-up',
+    targets: [
+      {
+        kind: 'standalone',
+        name: 'catch-up',
+        output: 'skills/catch-up',
+      },
+      {
+        kind: 'plugin',
+        plugin: 'session',
+        name: 'catch-up',
+        output: 'plugins/session/skills/catch-up',
+      },
+    ],
+  },
+  {
     owner: 'kim',
     source: 'src/skills/kim',
     optionalSkills: [

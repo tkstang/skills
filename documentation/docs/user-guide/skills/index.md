@@ -6,7 +6,7 @@ description: 'Find independently installable skills by capability, including mem
 # Standalone Skills
 
 Session skills can be installed individually or through Session. Align,
-Debrief, Sitrep, Reorient, Next Steps, Explain Options, Must We, Keep It Moving (`kim`), and Seshtk CLI
+Debrief, Sitrep, Reorient, Next Steps, Explain Options, Must We, Catch Up, Keep It Moving (`kim`), and Seshtk CLI
 keep the same names in both forms; other Session members use the canonical names listed in their
 guides. Observer and Collaborative Observer are standalone skills and Consensus
 members only. `author-skill`, `complexity-review`, `babysit-pr`, and `land-pr`
@@ -30,6 +30,7 @@ skill to avoid duplicate entries.
 | Understand what to do next and why                                            | [Next Steps](next-steps.md)                                   | A contextual recommendation that identifies the next justified action and who can take it, without executing it.                                                        |
 | Choose between options the agent just offered                                 | [Explain Options](explain-options.md)                         | Background, each option's costs and reversibility, what decides it, and a recommendation, ending with a question; nothing is acted on.                                  |
 | Decide whether a requirement or proposal is necessary                         | [Must We?](must-we.md)                                        | An evidence-based verdict, consequence of skipping, and the smallest sufficient path.                                                                                   |
+| Get ready to act: next steps and every decision waiting on you                | [Catch Up](catch-up.md)                                       | Next steps and each waiting decision with options, trade-offs, and a recommendation, plus a briefing or progress report when needed; read-only.                         |
 | Keep the work moving past anything that does not need you                     | [Keep It Moving (kim)](kim.md)                                | Continued work, plain-language briefs for real blockers with confidence-rated recommendations, and irreversible actions held for confirmation.                          |
 | Create, revise, migrate, or review an agent skill                             | [Author Skill](author-skill.md)                               | A skill shaped by the target repository’s conventions, with focused verification and explicit live-evidence limits.                                                     |
 | Review one bounded branch diff, file set, or document independently           | [Consensus Review](../consensus/review.md)                    | Validated JSON and OAT-compatible Markdown with findings, provenance, checks, and explicit detection limits; no automatic fixes.                                        |
@@ -69,6 +70,8 @@ and standalone choices.
   background, trade-offs, and a recommendation, then ask which to take.
 - **must-we** (session-local `must-we`) — evaluate whether a blocker, requirement, or proposed action is
   necessary and identify a smaller path when warranted.
+- **catch-up** (session-local `catch-up`) — get ready to act on a thread: next steps and every
+  decision waiting on the user with options and a recommendation; read-only.
 - **kim** (Keep It Moving; session-local `kim`) — keep the current work moving, stop only on real
   blockers, and hold irreversible actions for confirmation.
 - **author-skill** — create, revise, migrate, or review a skill using the target
@@ -125,6 +128,7 @@ and standalone choices.
 - [Next Steps](next-steps.md) — Explain the current state and recommend justified actions without executing them. Available standalone or as Session `next-steps`.
 - [Explain Options](explain-options.md) — Explain the choices an agent just offered well enough to decide, with a recommendation, without acting on it. Available standalone or as Session `explain-options`.
 - [Must We?](must-we.md) — Decide whether a blocker or proposal is necessary and find the smallest sufficient path. Available standalone or as Session `must-we`.
+- [Catch Up](catch-up.md) — Get next steps and every decision waiting on you, with options, trade-offs, and a recommendation, without acting. Available standalone or as Session `catch-up`.
 - [Keep It Moving (kim)](kim.md) — Keep the work moving past anything that does not need you, with blockers explained and carried forward. Available standalone or as Session `kim`.
 
 ### Review and improve
