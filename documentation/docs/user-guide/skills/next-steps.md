@@ -26,11 +26,17 @@ separate.
 A useful recommendation includes:
 
 - the outcome being pursued and where the work stands;
-- the immediate next action and why it comes next;
+- the immediate next action, marked as the one recommended next step even
+  when several follow, and why it comes next;
 - what the action resolves or enables;
 - later steps only when they clarify dependencies or sequence; and
 - what the agent can handle versus what requires the user's decision, access,
   or approval.
+
+Each step stands on its own for a user returning cold: it explains any name the
+conversation coined, says where and how to do the step and what done looks like,
+gives the criteria for anything the user must judge, and says whether an agent
+step can start now or what it waits on.
 
 It does not invent more work when the evidence says the task is complete. When
 the work is blocked, it names the actual dependency and the smallest action
