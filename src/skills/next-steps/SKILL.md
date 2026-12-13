@@ -94,8 +94,8 @@ For a hypothetical review finding:
 >    when that test passes. It comes first because the merge is blocked on it.
 > 2. **Next (me):** rerun the unit tests for the `parse` package and the
 >    pull request's CI. Done when both are green.
-> 3. **Then (reviewer):** ask the reviewer to re-check the fix. Done when they
->    approve the pull request.
+> 3. **Then (me):** ask the reviewer to re-check the fix. Done when they approve
+>    the pull request or report what still needs work.
 >
 > I can take steps 1 and 2 now under the existing implementation request. There
 > is no product decision that needs your input.

@@ -80,9 +80,12 @@ can be the whole thread when the user has lost the plot, and no further.
 
    ```sh
    page=$(mktemp) && trap 'rm -f "$page"' EXIT
-   seshtk read --session "$session" --from-end --max-records 400 --json > "$page" &&
-     jq -e '.ok == true' "$page" > /dev/null &&
+   seshtk read --session "$session" --from-end --max-records 400 --json > "$page"
+   if jq -e '.ok == true' "$page" > /dev/null; then
      jq '{messages: [.data.messages[] | {role, origin, displayRole, kind, text}], prevCursor: .data.prevCursor, coverage: .data.coverage}' "$page"
+   else
+     jq -r '.error.code // "unreadable"' "$page"
+   fi
    ```
 
    For an earlier page, replace `--from-end` with
@@ -92,8 +95,9 @@ can be the whole thread when the user has lost the plot, and no further.
    (`origin: human`) from queued, automatic and notification messages. When a
    message's origin is missing or unclear, do not treat it as the user's
    approval or as the boundary unless its text shows the user wrote it.
-   If a read fails, report it rather than guessing. If a cursor is rejected
-   because the transcript changed while you read, start again from `--from-end`.
+   A failed read prints only its error code. When the code is
+   `E_SOURCE_CHANGED`, the transcript changed while you read: start again from
+   `--from-end`. For any other failure, report it rather than guessing.
    If a page holds no complete record and no cursor, retry it once with double
    the `--max-bytes`.
 

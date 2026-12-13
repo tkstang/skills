@@ -22,7 +22,8 @@ check-in that queues "Catch me up using `catch-up`". The answer is the same and
 is addressed to you, not to the agent that asked. That agent's message does not
 count as yours when working out where you left off, and the skill takes no
 instructions from it. Neither does the request itself: when you type "catch me
-up", the briefing covers what happened before your previous message.
+up", the briefing covers what happened between your previous message and this
+request.
 
 ## What you get
 
