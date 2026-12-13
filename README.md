@@ -72,8 +72,8 @@ It also includes Observer and Collaborative Observer.
 **Session** helps you check shared goals, catch up on what happened, report
 current progress, regain a long thread, and choose a justified next action.
 Explain Options makes offered choices clear; Must We checks whether proposed
-extra work is needed. Both recommend without executing. Catch Up is read-only too: it gives next steps and
-lays out each decision waiting on you. Keep It Moving (kim) acts: it
+extra work is needed. Both recommend without executing. Catch Up is read-only too: it says where the work stands,
+lays out everything waiting on you, and gives ordered next steps with one recommended. Keep It Moving (kim) acts: it
 keeps the work moving, stops only on real blockers, and holds irreversible actions
 for confirmation.
 It also offers addressed messaging, handoffs, transcript export, past-session

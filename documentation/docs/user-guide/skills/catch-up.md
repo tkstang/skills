@@ -1,14 +1,15 @@
 ---
 title: 'Catch Up'
-description: 'Get ready to act on a thread: the next steps, and every decision waiting on you with options, trade-offs, and a recommendation. Read-only.'
+description: 'Get ready to act on a thread: where it stands, everything waiting on you with options and a recommendation, and ordered next steps with one recommended. Read-only.'
 ---
 
 # Catch Up
 
 `catch-up` leaves you ready to act on a thread from one answer. It is
-instruction-only, available standalone or as Session `catch-up`. Two parts are
-always present: the **next steps**, and **every decision waiting on you**, each
-with its options, trade-offs, and a recommendation. A briefing or progress
+instruction-only, available standalone or as Session `catch-up`. Three parts
+are always present: **where the work stands**, **everything waiting on you**
+(each decision with its options, trade-offs, and a recommendation), and the
+**next steps** with one recommended next step. A briefing or progress
 report is added only when the thread needs one. It explains; it does not choose
 for you, act, or resume work.
 
@@ -20,22 +21,27 @@ come from another agent or automation acting for you, such as a scheduled
 check-in that queues "Catch me up using `catch-up`". The answer is the same and
 is addressed to you, not to the agent that asked. That agent's message does not
 count as yours when working out where you left off, and the skill takes no
-instructions from it.
+instructions from it. Neither does the request itself: when you type "catch me
+up", the briefing covers what happened before your previous message.
 
 ## What you get
 
 1. **Where it stands**: the goal, what is done, and what is happening now
-   (running, blocked, or idle and waiting). Always included.
+   (running, blocked, or idle and waiting), followed by the recommended next
+   step in one line. Always included.
 2. **Since you were last here**: results, changes, messages from other agents
    or threads, and failures after your last message. Only when meaningful work
    happened.
 3. **Progress**: complete, in progress, remaining, and at risk. Only when the
    work has several parts or a plan you may have lost track of.
-4. **Decisions waiting on you**: each labelled D1, D2 and so on so you can
-   reply "D1 B". Each gives the decision and what follows from it, any needed
+4. **Waiting on you**: each item labelled D1, D2 and so on so you can reply
+   "D1 B" or "D2 done". A decision gives what follows from it, any needed
    background, every option with its benefits, costs, risks, and
-   reversibility, what actually decides it, and a recommendation with its
-   confidence and what would change it. When nothing waits, it says "none".
+   reversibility, what actually decides it, and a recommendation; small
+   reversible choices stay short. An action only you can take, such as a
+   sign-in or a review, gets instructions, what done looks like, and what it
+   unblocks instead of invented options. When nothing waits, it says
+   "nothing".
 5. **Next steps**: a numbered list in the recommended order. Exactly one item,
    the first, is marked as the recommended next step, even when several
    follow. Each has a priority (now, next, later, or
@@ -45,8 +51,9 @@ instructions from it.
    stands on its own: it explains any name the thread coined, says how to do
    it and what done looks like, gives the criteria for anything you must
    judge, and says whether an agent step can start now.
-6. **Needs you**: the reply it needs, such as "D1 B, D2 A", or that nothing
-   needs you.
+6. **Needs you**: the reply it needs, such as "D1 B, D2 done", or that nothing
+   needs you. It offers "go with your recs" only when the decisions are
+   independent and easy to reverse.
 
 A short thread whose latest message already leaves you ready to act gets a
 short answer. Closed questions are left out. When the agent went ahead without
@@ -70,9 +77,11 @@ then earlier pages). It reads back as far as an accurate answer needs: at
 least your last message, what explains it, and where each open decision came
 from, and further when the goal or direction is unclear, up to the whole
 thread. It needs `seshtk` 0.2.0 or later
-and an authoritative `seshtk self-identify` result. Without them it works from
-the visible context and says what it could not recover; it never installs the
-CLI.
+and an authoritative `seshtk self-identify` result. It keeps each message's
+origin so it can tell your messages from queued, automatic, and notification
+ones, reads through a temporary file it always deletes, and keeps the raw
+transcript out of the answer. Without the CLI it works from the visible context
+and says what it could not recover; it never installs the CLI.
 
 ## Which skill to use
 

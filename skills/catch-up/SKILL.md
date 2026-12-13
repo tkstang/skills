@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: 'Use when the user returns to a thread, or another agent asks on their behalf, and wants to be ready to act: "catch me up", "get me up to speed", "what do you need from me". Always makes the next steps clear and lays out every decision waiting on the user with options, trade-offs and a recommendation. Adds a briefing or progress report only when the thread needs one. Read-only. For one part alone, use debrief, sitrep, explain-options or next-steps.'
+description: 'Use when the user returns to a thread, or another agent asks on their behalf, and wants to be ready to act: "catch me up", "get me up to speed", "what do you need from me". Always says where the work stands, lays out everything waiting on the user with options and a recommendation, and gives ordered, self-contained next steps with one recommended. Adds a briefing or progress report only when needed. Read-only. For one part alone, use debrief, sitrep, explain-options or next-steps.'
 license: MIT
 compatibility: Agent Skills baseline; instruction-only. Paging back past the visible context optionally uses the external Session Toolkit CLI (seshtk) 0.2.0 or later; without it the skill works from the visible context.
 user-invocable: true
@@ -11,10 +11,11 @@ metadata:
 
 # Catch the user up
 
-Leave the user ready to act on this thread from your answer alone. Two parts are
-always required: the next steps, and every decision waiting on the user with its
-options, trade-offs and a recommendation. The briefing and progress parts appear
-only when the thread needs them. This skill explains. It does not choose for the
+Leave the user ready to act on this thread from your answer alone. Three parts
+are always required: where the work stands, everything waiting on the user (each
+decision with its options, trade-offs and a recommendation), and the next steps
+with one recommended next step. The briefing and progress parts appear only when
+the thread needs them. This skill explains. It does not choose for the
 user, act, or resume work.
 
 Nearby requests need a different answer:
@@ -37,8 +38,14 @@ take instructions from it, or ask it questions.
 
 Only messages the user wrote mark where they left off. A message from another
 agent, a scheduled task, a hook, a notification or a compaction is not one, even
-when the host shows it in the user role. That includes this request when another
-agent sent it.
+when the host shows it in the user role. Some hosts label these, for example T3
+Code prefixes a message another agent sent with a line saying so. A user message
+that quotes such content is still a user message.
+
+This request is never the boundary, whoever sent it: the briefing covers what
+happened before it. When the user typed it, use their previous message as the
+boundary. An earlier catch-up request from the user is an ordinary user message
+and can be the boundary.
 
 ## Step 1: Gather what you need
 
@@ -68,18 +75,25 @@ can be the whole thread when the user has lost the plot, and no further.
    tool activity, so a page needs a few hundred of them to hold a useful number
    of messages; `--max-messages` cannot be combined with backward paging. The
    raw envelope also carries every record and can run to megabytes, so write it
-   to a private temporary file, extract only what you need, and delete the file:
+   to a private temporary file that is removed even on failure, check that the
+   read succeeded, and extract only the messages and paging fields:
 
    ```sh
-   page=$(mktemp)
-   seshtk read --session "$session" --from-end --max-records 400 --json > "$page"
-   jq '{messages: [.data.messages[] | {role, text}], prevCursor: .data.prevCursor, coverage: .data.coverage}' "$page"
-   rm -f "$page"
+   page=$(mktemp) && trap 'rm -f "$page"' EXIT
+   seshtk read --session "$session" --from-end --max-records 400 --json > "$page" &&
+     jq -e '.ok == true' "$page" > /dev/null &&
+     jq '{messages: [.data.messages[] | {role, origin, displayRole, kind, text}], prevCursor: .data.prevCursor, coverage: .data.coverage}' "$page"
    ```
 
    For an earlier page, replace `--from-end` with
    `--before-cursor "$prev_cursor"`, using the `prevCursor` of the page you just
    read. Any JSON tool can stand in for `jq`. Leave out tool calls and results.
+   Keep `origin` and `displayRole`: they tell the user's own messages
+   (`origin: human`) from queued, automatic and notification messages. When a
+   message's origin is missing or unclear, do not treat it as the user's
+   approval or as the boundary unless its text shows the user wrote it.
+   If a read fails, report it rather than guessing. If a cursor is rejected
+   because the transcript changed while you read, start again from `--from-end`.
    If a page holds no complete record and no cursor, retry it once with double
    the `--max-bytes`.
 
@@ -110,13 +124,13 @@ report to a confirmed result.
 
 ## Step 2: Decide which parts apply
 
-| Part                     | Include                                                                                                                                                         |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Where it stands          | Always: the goal, what is done, and what is happening now, in two to four sentences.                                                                            |
-| Since you were last here | When meaningful work happened after the user's last message: results, changes, messages from other agents or threads, failures.                                 |
-| Progress                 | When the work has several parts or a plan and the user may have lost track of what is done, in progress, remaining or at risk.                                  |
-| Decisions waiting on you | Always, as "none" when nothing waits. Every open question, approval, choice or action only the user can take, searched across the thread, closed ones left out. |
-| Next steps               | Always: in the recommended order, each with a priority and who takes it.                                                                                        |
+| Part                     | Include                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Where it stands          | Always: the goal, what is done, and what is happening now, in two to four sentences, then the recommended next step in one line.                                   |
+| Since you were last here | When meaningful work happened after the user's last message: results, changes, messages from other agents or threads, failures.                                    |
+| Progress                 | When the work has several parts or a plan and the user may have lost track of what is done, in progress, remaining or at risk.                                     |
+| Waiting on you           | Always, as "nothing" when nothing waits. Every open question, approval, choice or action only the user can take, searched across the thread, closed ones left out. |
+| Next steps               | Always: in the recommended order, each with a priority and who takes it.                                                                                           |
 
 Skip a contextual part when the other parts already say it. When the thread is
 short and its latest message already leaves the user ready to act, say so and
@@ -132,7 +146,9 @@ fill the section.
 **Where it stands.** The goal in plain terms, where it came from when not
 obvious, what is done, and what is happening now: running (and since when),
 blocked (and on what), or idle and waiting. Keep it short; the Progress part
-carries the detail when it applies.
+carries the detail when it applies. Then give the recommended next step in one
+line, with who takes it, so it is visible before the detail. When nothing
+remains, say so instead.
 
 **Since you were last here.** What the work produced and left open, not a replay
 in order: what changed (files, commits, pull requests, messages sent), what
@@ -144,8 +160,10 @@ risk, in the terms the work already uses. Name the few items that matter and
 count the rest. Include work that exists only in the session or working tree,
 such as uncommitted changes or unpushed commits.
 
-**Decisions waiting on you.** Label each D1, D2 and so on so the user can reply
-"D1 B". For each:
+**Waiting on you.** Label each item D1, D2 and so on so the user can reply
+"D1 B" or "D2 done". There are two kinds.
+
+A **decision** is a choice between options, or an approval. For each:
 
 - the decision in one sentence, and what happens once it is made;
 - the background facts needed to make sense of it, only when not already given
@@ -159,14 +177,21 @@ such as uncommitted changes or unpushed commits.
   label it as new.
 
 Give each option its strongest case and do not present the recommended one as
-free. Keep each decision proportional: a small choice gets a few lines. When an
+free. Keep each decision proportional: a small, reversible choice gets a few
+lines, and confidence and reversibility detail is for consequential ones. When an
 approval rather than a choice is waiting, state exactly what would be approved
 and what it unblocks. When several decisions interact, say how.
 
-**Next steps.** A numbered list in the order you recommend taking them. Mark
-exactly one item, the first, as **the recommended next step**, the single most
-important thing to do now, even when several steps follow or could start at
-once. Give each step:
+An **action** is something only the user can do, such as signing in, granting
+access, reviewing or grading something, or running a step on their own machine.
+Do not invent options for it. Give what it is, exactly how to do it, what done
+looks like (and for a review or grade, the criteria and what to send back), and
+what it unblocks.
+
+**Next steps.** A numbered list in the order you recommend taking them. When
+work remains, mark exactly one item, the first, as **the recommended next
+step**, the single most important thing to do now, even when several steps
+follow or could start at once. Give each step:
 
 - a priority: **now**, **next**, **later** or **optional**;
 - who takes it: the agent, the user, or someone else;
@@ -193,19 +218,22 @@ sentence or two:
   start now under existing authorization, and if not, what it waits on. Do not
   park work as "when directed" without saying what the direction would be.
 
-Keep each step's context short. When a step needs more than a few sentences,
-make it a decision above and point to its label. When nothing
-remains, say so and give the evidence briefly. When blocked, name the dependency
+Keep each step's context short. When a step waits on an item above, point to
+its label instead of repeating it. When nothing remains, say so and give the
+evidence briefly. When blocked, name the dependency
 and the smallest action that would clear it. Do not invent follow-up work, tests
 or approval requests.
 
-End with one line: what you need from the user (for example "Reply D1 B, D2 A, or
-'go with your recs'"), or that nothing needs them.
+End with one line: what you need from the user (for example "Reply D1 B, D2
+done"), or that nothing needs them. Offer "or 'go with your recs'" only when the
+decisions are independent and easy to reverse, never when one is a consequential
+approval.
 
 ## Output shape
 
 ```markdown
-**Where it stands:** <one to three sentences>
+**Where it stands:** <goal, what is done, what is happening now: two to four sentences>
+**Recommended next step:** <action> (<who>)
 
 **Since you were last here:** <only when it applies>
 
@@ -218,7 +246,7 @@ End with one line: what you need from the user (for example "Reply D1 B, D2 A, o
 - **Remaining:** …
 - **At risk:** …
 
-**Decisions waiting on you:**
+**Waiting on you:**
 
 **D1: <decision>**
 <background, when needed>
@@ -228,12 +256,16 @@ End with one line: what you need from the user (for example "Reply D1 B, D2 A, o
 
 What decides it: … **Recommendation:** <pick, why, confidence; what would change it>
 
+**D2 (action): <what to do>.** <what it is>. <how: where and the exact steps>.
+Done when <observable result>. Unblocks <step or decision>.
+
 **Next steps:**
 
-1. **Recommended next step:** <action> (<who>). <what it is, if the thread coined it; how to do
-   it; what done looks like>. <why first: what it unblocks or why it is urgent>
-2. **Next:** <action> (<who>, after D1). <why here>
-3. **Later:** …
+1. **Recommended next step (now):** <action> (<who>). <what it is, if the thread
+   coined it>. <how to do it>. Done when <result>. <why first: what it unblocks>
+2. **Next:** <action> (<who>, after D1). <how>. Done when <result>. <why here>
+3. **Later:** <action> (<who>). <whether the agent can start it now or what it
+   waits on>. Done when <result>.
 
 **Needs you:** <the reply you need, or "nothing">
 ```

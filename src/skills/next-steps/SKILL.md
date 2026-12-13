@@ -41,9 +41,9 @@ to the conversation as ordinary evidence.
 Give the user enough context to understand the recommendation:
 
 - Briefly state what we are trying to accomplish and where things stand now.
-- Recommend the immediate next action and explain why it comes next. When
-  several steps follow, still mark exactly one as the recommended next step and
-  list the rest in order.
+- Recommend the immediate next action and explain why it comes next. When work
+  remains and several steps follow, still mark exactly one as the recommended
+  next step and list the rest in order.
 - Say what that action resolves or enables.
 - Include subsequent steps only when they clarify the sequence or dependencies.
 - Identify what the agent can handle and what, if anything, requires the user's
@@ -85,15 +85,20 @@ modify files, change workflow state, or automatically resume work.
 
 For a hypothetical review finding:
 
-> The feature is implemented, but review found that it mishandles empty input. We
-> need to correct that behavior before it is ready.
+> The empty-input handling is implemented, but the review of the pull request
+> found that the `parse` command crashes when its input file is empty. That needs
+> fixing before the pull request is ready to merge.
 >
-> I recommend fixing that case and adding one focused regression test. The fix
-> addresses the bug; the test checks that later changes do not reintroduce it.
-> Then rerun the affected checks and have the fix reviewed.
+> 1. **Recommended next step (now, me):** make `parse` return an empty result for
+>    an empty file, and add one regression test that feeds it an empty file. Done
+>    when that test passes. It comes first because the merge is blocked on it.
+> 2. **Next (me):** rerun the unit tests for the `parse` package and the
+>    pull request's CI. Done when both are green.
+> 3. **Then (reviewer):** ask the reviewer to re-check the fix. Done when they
+>    approve the pull request.
 >
-> I can handle those steps under the existing implementation request. There is no
-> unresolved product decision that needs your input.
+> I can take steps 1 and 2 now under the existing implementation request. There
+> is no product decision that needs your input.
 
 The test in this example addresses a specific bug; tests are not a default next
 step for every task. A request to simplify wording alone does not need this

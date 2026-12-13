@@ -101,6 +101,10 @@ availability claim.
   version, schema, and required capabilities; it never downloads, installs, or
   upgrades without authorization. Explanations need no CLI installation. See the
   [Seshtk CLI guide](skills/seshtk-cli.md#prerequisites) for the pinned npm command.
+- `catch-up` (standalone or Session member), optional: the same CLI, 0.2.0 or
+  newer, lets it page back through a session's transcript when the history it
+  needs has dropped out of view. Without it, `catch-up` works from the visible
+  context and says what it could not recover.
 - Consensus plugin workflows: the generated consensus CLI from the plugin,
   used for provider inventory, preflight, and peer invocation. Standalone
   `phone-a-friend` and `delegate` each bundle their own helper; standalone
