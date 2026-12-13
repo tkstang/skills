@@ -4,6 +4,16 @@
 
 ### Added
 
+- `catch-up` 1.0.0, standalone and in `session` 0.9.3, is a read-only catch-up
+  that always says where the work stands, marks one recommended next step, gives
+  the next steps in a recommended order with priorities and owners and enough context to act on each without
+  rereading the thread, and lays out each decision waiting on the
+  user with options, trade-offs and a recommendation, adding a briefing or
+  progress report when the thread needs one. When the part it needs has
+  dropped out of view, it pages back through the session's own transcript with
+  `seshtk read --from-end`, if installed, as far back as an accurate answer
+  needs.
+
 - `consensus` 0.2.14 registers three experimental extended providers,
   Antigravity (`antigravity`), Gemini CLI (`gemini`) and Factory Droid
   (`droid`). Each passed a live smoke test on 2026-11-21 (agy 1.5.13 on its
@@ -68,6 +78,12 @@
   The other skill versions in this release are listed under Changed.
 
 ### Changed
+
+- `next-steps` 1.1.0, standalone and in `session` 0.9.3, always marks one
+  recommended next step even when several follow, and writes each step so it
+  stands on its own: it explains names the conversation coined, says how to do
+  the step and what done looks like, gives criteria for anything the user must
+  judge, and says whether an agent step can start now.
 
 - `pnpm run validate:skill-versions` now also fails a PR that changes a
   plugin's shipped content (anything under `plugins/<name>/` except the

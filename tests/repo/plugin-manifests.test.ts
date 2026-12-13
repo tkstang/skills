@@ -29,11 +29,12 @@ const plugins = [
   },
   {
     name: 'session',
-    version: '0.9.2',
+    version: '0.9.3',
     description:
-      'Session alignment, status, debriefs, option explanations, necessity checks, next steps, keep-it-moving continuation, reorientation, handoffs, messaging, transcript workflows, retrospective review, and Session Toolkit CLI guidance.',
+      'Session alignment, status, debriefs, option explanations, necessity checks, next steps, catch-up briefings, keep-it-moving continuation, reorientation, handoffs, messaging, transcript workflows, retrospective review, and Session Toolkit CLI guidance.',
     skills: [
       'align',
+      'catch-up',
       'debrief',
       'explain-options',
       'export-transcript',

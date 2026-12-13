@@ -14,7 +14,9 @@ need both plugins or every standalone skill.
   skill available standalone or through Session that recommends an action without doing it.
 - **Returning to a long-running session?** Try [Debrief](../skills/debrief.md)
   for what happened while you were away, or [Sitrep](../skills/sitrep.md) for
-  where the work stands against its goal. Both are instruction-only and available
+  where the work stands against its goal. For one answer that leaves you ready to
+  act, with the next steps and every decision waiting on you, try
+  [Catch Up](../skills/catch-up.md). All three are instruction-only and available
   standalone or through Session.
 - **Continuing work in another session?** Start with
   [Session Handoff](../skills/session-handoff.md), available in the

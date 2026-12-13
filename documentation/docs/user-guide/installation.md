@@ -13,7 +13,7 @@ independently versioned plugins:
   `observer-collab`.
 - `session` — plugin-local `messaging`, `retro`, `handoff`,
   `export-transcript`, `search`, `reorient`, `fork-to-destination`, `seshtk-cli`,
-  `align`, `debrief`, `sitrep`, `next-steps`, `explain-options`, `must-we`, and `kim`.
+  `align`, `debrief`, `sitrep`, `next-steps`, `explain-options`, `must-we`, `catch-up`, and `kim`.
 
 Run the commands below from the repository root. Choose a plugin or a declared
 standalone form; installing both forms of the same skill may expose duplicate
@@ -101,6 +101,10 @@ availability claim.
   version, schema, and required capabilities; it never downloads, installs, or
   upgrades without authorization. Explanations need no CLI installation. See the
   [Seshtk CLI guide](skills/seshtk-cli.md#prerequisites) for the pinned npm command.
+- `catch-up` (standalone or Session member), optional: the same CLI, 0.2.0 or
+  newer, lets it page back through a session's transcript when the history it
+  needs has dropped out of view. Without it, `catch-up` works from the visible
+  context and says what it could not recover.
 - Consensus plugin workflows: the generated consensus CLI from the plugin,
   used for provider inventory, preflight, and peer invocation. Standalone
   `phone-a-friend` and `delegate` each bundle their own helper; standalone
@@ -288,6 +292,7 @@ under `skills/`:
 | `next-steps`                      | session `next-steps`          | [standalone source](https://github.com/tkstang/skills/tree/main/skills/next-steps)                  |
 | `explain-options`                 | session `explain-options`     | [standalone source](https://github.com/tkstang/skills/tree/main/skills/explain-options)             |
 | `must-we`                         | session `must-we`             | [standalone source](https://github.com/tkstang/skills/tree/main/skills/must-we)                     |
+| `catch-up`                        | session `catch-up`            | [standalone source](https://github.com/tkstang/skills/tree/main/skills/catch-up)                    |
 | `kim`                             | session `kim`                 | [standalone source](https://github.com/tkstang/skills/tree/main/skills/kim)                         |
 | `session-retro`                   | session `retro`               | [standalone source](https://github.com/tkstang/skills/tree/main/skills/session-retro)               |
 | `session-observer`                | consensus `observer`          | [standalone source](https://github.com/tkstang/skills/tree/main/skills/session-observer)            |

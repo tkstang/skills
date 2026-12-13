@@ -21,7 +21,8 @@ What ships today:
 - **Session plugin** — `align`, `debrief`, `sitrep`, and `reorient` clarify
   intent, recent history, current progress, and the whole thread; `next-steps`
   recommends an action, `explain-options` makes offered choices understandable,
-  `must-we` evaluates disputed requirements, and `kim` (Keep It
+  `must-we` evaluates disputed requirements, `catch-up` gives where things stand,
+  what is waiting on you, and ordered next steps, and `kim` (Keep It
   Moving) continues the work around real blockers. `messaging`, `handoff`,
   `export-transcript`, `search`, `fork-to-destination`, `seshtk-cli`, and `retro`
   support coordination, continuity, session evidence, and lessons.

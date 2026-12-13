@@ -6,7 +6,7 @@ compatibility: Agent Skills baseline; instruction-only, with no runtime or packa
 user-invocable: true
 metadata:
   author: Thomas Stang
-  version: '1.0.2'
+  version: '1.1.0'
 ---
 
 # Explain what comes next
@@ -41,11 +41,28 @@ to the conversation as ordinary evidence.
 Give the user enough context to understand the recommendation:
 
 - Briefly state what we are trying to accomplish and where things stand now.
-- Recommend the immediate next action and explain why it comes next.
+- Recommend the immediate next action and explain why it comes next. When work
+  remains and several steps follow, still mark exactly one as the recommended
+  next step and list the rest in order.
 - Say what that action resolves or enables.
 - Include subsequent steps only when they clarify the sequence or dependencies.
 - Identify what the agent can handle and what, if anything, requires the user's
   decision, access, or approval. Honor approval already given for the same scope.
+
+Write every step so the user can act on it without rereading the thread, as if
+returning after a week away. For each step, add a sentence or two when needed:
+
+- **What it is.** Explain any name, term or shorthand the conversation coined,
+  such as a pilot, a check, a document or a branch: what it is and where it came
+  from.
+- **How to do it.** Say where (machine, app, repository) and how (the command,
+  the setting, or the exact reply to send), and roughly how long when that is
+  not obvious.
+- **How to judge it.** For a review, grade or evaluation, give the criteria and
+  what to send back. For any step, say what done looks like.
+- **Whether the agent can start now.** For an agent step, say whether it can
+  start now under existing authorization, and if not, what it waits on. Do not
+  park work as "when directed" without saying what the direction would be.
 
 Prefer a short explanation followed by a small ordered list when several actions
 are needed. Use concrete verbs and familiar terms. Do not substitute a status dump,
@@ -68,15 +85,20 @@ modify files, change workflow state, or automatically resume work.
 
 For a hypothetical review finding:
 
-> The feature is implemented, but review found that it mishandles empty input. We
-> need to correct that behavior before it is ready.
+> The empty-input handling is implemented, but the review of the pull request
+> found that the `parse` command crashes when its input file is empty. That needs
+> fixing before the pull request is ready to merge.
 >
-> I recommend fixing that case and adding one focused regression test. The fix
-> addresses the bug; the test checks that later changes do not reintroduce it.
-> Then rerun the affected checks and have the fix reviewed.
+> 1. **Recommended next step (now, me):** make `parse` return an empty result for
+>    an empty file, and add one regression test that feeds it an empty file. Done
+>    when that test passes. It comes first because the merge is blocked on it.
+> 2. **Next (me):** rerun the unit tests for the `parse` package and the
+>    pull request's CI. Done when both are green.
+> 3. **Then (me):** ask the reviewer to re-check the fix. Done when they approve
+>    the pull request or report what still needs work.
 >
-> I can handle those steps under the existing implementation request. There is no
-> unresolved product decision that needs your input.
+> I can take steps 1 and 2 now under the existing implementation request. There
+> is no product decision that needs your input.
 
 The test in this example addresses a specific bug; tests are not a default next
 step for every task. A request to simplify wording alone does not need this
