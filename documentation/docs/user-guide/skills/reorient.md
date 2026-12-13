@@ -20,6 +20,7 @@ Session plugin. Both forms share one canonical owner and version.
 | [Debrief](debrief.md)       | Since your last message                    | Visible session history only                          | No             |
 | [Sitrep](sitrep.md)         | Progress against the goal, now             | Session plus the artifacts it already uses, read-only | No             |
 | [Next Steps](next-steps.md) | The next action and why                    | The conversation, plus sources to resolve gaps        | Yes            |
+| [Catch Up](catch-up.md)     | What you need to act: decisions and steps  | Session history, paging back as needed, read-only     | Yes            |
 | **Reorient**                | The whole thread, assuming time has passed | The full transcript, plus read-only git and PR state  | Yes, then asks |
 
 Use Debrief for a short absence and Reorient when you have lost the big picture.

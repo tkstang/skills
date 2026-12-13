@@ -46,7 +46,10 @@ skill to avoid duplicate entries.
 Debrief, Sitrep, and Next Steps answer three adjacent questions about work in
 progress: what happened, where it stands, and what to do. Each can be installed
 and used alone or selected through the Session plugin. Reorient covers all three for a whole thread you have lost track
-of, reading the full transcript so it can see past compaction.
+of, reading the full transcript so it can see past compaction. Catch Up combines
+them for a returning user who wants to act: where the work stands, every decision
+waiting on you with a recommendation, and next steps, adding a briefing only when
+needed.
 
 These skills are grouped by user-facing behavior. The grouping does not mean
 that they share one implementation, and it does not require installing an

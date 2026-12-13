@@ -86,8 +86,8 @@ so.
 
 ## Related skills
 
-[Sitrep](sitrep.md), [Debrief](debrief.md), and [Next Steps](next-steps.md)
-report or recommend without acting; kim pairs with them when you are ready to
+[Sitrep](sitrep.md), [Debrief](debrief.md), [Next Steps](next-steps.md), and
+[Catch Up](catch-up.md) report or recommend without acting; kim pairs with them when you are ready to
 continue. [Explain Options](explain-options.md) explains one pending decision
 without acting, and [Must We?](must-we.md) evaluates a disputed stop in depth.
 kim applies its own blocker tests inline and invokes none of them.

@@ -56,7 +56,9 @@ including the ones it does not recommend.
 ## Related skills
 
 Explain Options covers one pending decision the agent already offered.
-[Next Steps](next-steps.md) answers what should happen next overall. Other
+[Next Steps](next-steps.md) answers what should happen next overall, and
+[Catch Up](catch-up.md) lays out every decision waiting on you at once, alongside
+the next steps. Other
 questions need a different kind of answer: a from-scratch comparison of tools or
 approaches nobody has offered yet, why a system is built the way it is, or a
 re-pitch of a concept or explanation that did not land, even while a choice is
