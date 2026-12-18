@@ -42,7 +42,7 @@ A fixed-shape report:
 
 ## Usage
 
-```text
+```
 /complexity-review <target ...> [--out <path>]
 ```
 
@@ -60,11 +60,11 @@ a path, the review still runs inline and says that no file was written.
 
 You can also ask for a review in plain language.
 
-```text
+```
 Before I implement this plan, run a complexity review on it.
 ```
 
-```text
+```
 This recon skill started as a one-hour prose task and turned into schemas, three scripts, and a test suite. Is any of that earning its keep?
 ```
 

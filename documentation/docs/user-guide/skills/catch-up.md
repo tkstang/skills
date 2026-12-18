@@ -1,6 +1,6 @@
 ---
 title: 'Catch Up'
-description: 'Get ready to act on a thread: where it stands, everything waiting on you with options and a recommendation, and ordered next steps with one recommended. Read-only.'
+description: 'Get ready to act on a thread: where it stands, what waits on you with options and a recommendation, and ordered next steps with one recommended. Read-only.'
 ---
 
 # Catch Up
