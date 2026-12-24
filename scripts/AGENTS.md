@@ -47,7 +47,7 @@ This scope inherits the root `AGENTS.md`. Run commands below from the repository
 
 ## Worktree scripts
 
-- `pnpm run worktree:init` is a mutating bootstrap. It copies local environment files, local OAT config and projects, MCP configuration, and Claude local settings from the main worktree, then runs `pnpm install`. When `oat` is available, it may sync S3 archives (unless `SKIP_S3_ARCHIVE_SYNC=1`), syncs local paths for a separate worktree, and refreshes provider views. Run it only when that setup is needed; it is not a read-only inspection command.
+- `pnpm run worktree:init` is a mutating bootstrap. It copies local environment files, local OAT config and projects, MCP configuration, and Claude local settings from the main worktree, then runs `pnpm install`. When `oat` is available, it may sync S3 archives (unless `SKIP_S3_ARCHIVE_SYNC=1`), syncs local paths for a separate worktree, and refreshes project provider views (never user-level ones). Run it only when that setup is needed; it is not a read-only inspection command.
 - `pnpm run worktree:validate` runs the full pre-merge validation and expects a clean tree. See [Development conventions](../documentation/docs/engineering/contributing/development/conventions.md#worktrees) for the maintained worktree workflow.
 
 ## Done
