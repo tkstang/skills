@@ -98,7 +98,9 @@ var DROID_DESCRIPTOR = {
   executable_env: "CONSENSUS_DROID_EXECUTABLE",
   credential_env: ["FACTORY_API_KEY"],
   install_hint: "Install Factory Droid (https://docs.factory.ai), then sign in by running `droid` in a desktop terminal, or set FACTORY_API_KEY.",
-  minimum_version: "1.16.0",
+  // 1.16.0 ran some file-writing git reads (`git diff --output=<file>`)
+  // without a permission request, so deny-all could not stop them.
+  minimum_version: "1.41.0",
   launch_args: ["exec", "--output-format", "acp"],
   model: { kind: "config_option", config_id: "model" },
   model_sources: ["config_model"],

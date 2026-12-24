@@ -7,7 +7,7 @@ allowed-tools: Bash(node:*), Bash(consensus:*), Read, Write
 argument-hint: <artifact.md> [--rubric <rubric.md>]
 metadata:
   author: Thomas Stang
-  version: '0.1.30'
+  version: '0.1.31'
 ---
 
 # Evaluate

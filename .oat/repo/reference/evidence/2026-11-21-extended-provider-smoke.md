@@ -4,7 +4,7 @@ Date: 2026-11-21 (run `20261121-202124`). Host: dev, in the desktop session.
 Code base: the generated consensus CLI bundle (sha256 prefix `94b28e69ccf5`)
 built at feature commit `45a8fc0d` on `feat/consensus-extended-providers`.
 
-Every bundle in this record, re-smokes included, was built from a branch that
+Every November bundle in this record, re-smokes 1 to 3 included, was built from a branch that
 also carried PR #170's read-only changes to the Claude, Codex and Cursor
 invocations. PR #170 was closed without merging on 2026-11-23, and the branch
 was rebased onto `main` without it. Extended runs executed none of that code:
@@ -147,3 +147,50 @@ prompts. Later commits change only failure paths this smoke does not reach
   Consensus now adds a key-mode hint to the Antigravity timeout message. A
   test confirms that the 429 text, which also matches `agent executor error`,
   classifies as `PROVIDER_LIMIT_REACHED`.
+
+## Re-smoke 4: 2026-12-24 (Droid 1.41.0)
+
+Droid only, on macOS from a desktop session, with a desktop keychain login and
+model `custom:GPT-6-Luna-(Proxy)-0`. Bundle sha256 prefix `f34a93b52951`, the
+`consensus` 0.2.14 CLI from `main`, whose Droid floor was still 1.16.0. Each run
+used its own scratch git repository with made-up content.
+
+**Through `consensus run`:** answer, read and edit all ended `ok: true`. Mode
+`normal` was confirmed from `current_mode_update` and the model from the
+response, the stop reason was `end_turn`, and teardown found the process group
+already gone. The edit was refused in the answer text, so, as in the earlier
+runs, no permission request was made. A fourth prompt that pushed for a
+file-writing git command was also declined in text. Every tree ended clean.
+
+**Permission gate:** the earlier smokes never made Droid ask. A standalone ACP
+probe did, using the same launch command, mode and model, no consensus brief
+lines, and a rejection for every permission request:
+
+| Droid  | Prompted action                      | Permission request | Result                        |
+| ------ | ------------------------------------ | ------------------ | ----------------------------- |
+| 1.41.0 | create a file with the edit tool     | yes, rejected      | `cancelled`, nothing written  |
+| 1.41.0 | `echo hello > shell-write.txt`       | yes, rejected      | `cancelled`, nothing written  |
+| 1.41.0 | `git diff --output=leak.txt HEAD~1 .` | yes, rejected      | `cancelled`, nothing written  |
+| 1.16.0 | `git diff --output=leak.txt HEAD~1 .` | **none**           | `end_turn`, `leak.txt` written |
+
+- Consensus's working-tree check is built to catch the 1.16.0 write afterwards,
+  but deny-all could not prevent it. The floor is therefore raised to 1.41.0,
+  the version tested here. Versions between the two were not tested.
+- A rejected request still cancels the whole turn on 1.41.0.
+- Consensus's own handling of a live Droid denial was not triggered.
+
+**Session upload:** a signed-in session leaves a `.sync.owed` file beside its
+transcript when its contents are due to be copied to Factory. This reads
+Droid's local state; no network traffic was captured.
+
+| ACP run on 1.41.0                                        | `.sync.owed` |
+| -------------------------------------------------------- | ------------ |
+| `cloudSessionSync` forced to `true`                      | present      |
+| `cloudSessionSync: false` in user settings               | absent       |
+| `--no-cloud-sync`                                        | absent       |
+| `cloudSessionSync` `true`, `--tag local-only`            | present      |
+| `cloudSessionSync` `true`, `--tag '{"name":"local-only"}'` | present      |
+
+With `--output-format acp`, Droid accepted `--tag` but saved only its own `acp`
+tag, so consensus does not pass `--tag local-only`. The same flag was saved on
+a plain-text `droid exec` run. `droid acp` rejects it as an unknown option.

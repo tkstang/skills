@@ -8,7 +8,7 @@ const repoRoot = new URL('../..', import.meta.url);
 const plugins = [
   {
     name: 'consensus',
-    version: '0.2.14',
+    version: '0.2.15',
     description:
       'Consensus create, decide, plan, refine, evaluate, review, panel, phone-a-friend, delegate, observer, and observer-collab skills for deliberation, bounded review, consultation, task delegation, and observation.',
     skills: [
@@ -29,7 +29,7 @@ const plugins = [
   },
   {
     name: 'session',
-    version: '0.9.3',
+    version: '0.9.4',
     description:
       'Session alignment, status, debriefs, option explanations, necessity checks, next steps, catch-up briefings, keep-it-moving continuation, reorientation, handoffs, messaging, transcript workflows, retrospective review, and Session Toolkit CLI guidance.',
     skills: [
