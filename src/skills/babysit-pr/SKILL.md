@@ -6,7 +6,7 @@ compatibility: Requires authenticated GitHub access through gh or an equivalent 
 user-invocable: true
 metadata:
   author: Thomas Stang
-  version: '1.0.2'
+  version: '1.0.3'
 ---
 
 # Babysit PR
@@ -165,6 +165,14 @@ gate lacks a guaranteed wake signal, report **paused** with the coverage gap
 and an explicit resume/recheck instruction, even if the watcher is active for
 other events. Do not promise unattended completion or silently switch to
 polling around the host watcher.
+
+T3's watch counts skipped checks as passed. A repository that skips CI on drafts
+makes it report "All N checks passed" when nothing ran, and it then stays silent
+when the real run passes on the same commit. So don't start the watch while only
+skipped checks show. After marking a draft ready, look in `gh pr checks` for the
+real run on the current head. While it is pending, call `watch_pull_request`; if
+it has already finished, use its result. If the PR was already watched, call
+`unwatch_pull_request` first: watching again starts from what it sees then.
 
 Without a host watcher, poll in the active session at a practical interval,
 normally 30–60 seconds, using interruptible waits. Respect rate-limit backoff
