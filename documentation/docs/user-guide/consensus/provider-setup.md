@@ -162,7 +162,8 @@ it as `unsupported` with `PROVIDER_NOT_ADMITTED: registered, not admitted:
 
 Three extended providers are registered: Antigravity (`antigravity`), Gemini
 CLI (`gemini`), and Factory Droid (`droid`). They are **experimental**. Each
-passed a live smoke test on 2026-11-21 at the minimum version below, on the
+passed a live smoke test at the minimum version below (Antigravity and Gemini
+CLI on 2026-11-21, Droid on 2026-12-24), on the
 sign-in route its section names as tested: an answer, a read, and an edit
 request that changed nothing, with a clean working tree and no leftover
 processes. See the [smoke record](https://github.com/tkstang/skills/blob/main/.oat/repo/reference/evidence/2026-11-21-extended-provider-smoke.md). Other routes and later versions are
@@ -177,11 +178,12 @@ delegate fallback, and panel auto-fill never pick them.
 | ----------- | ------------- | -------------------------------- | --------------- | ------------------- |
 | Antigravity | `antigravity` | `agy acp`                        | 1.5.13          | `GEMINI_API_KEY`    |
 | Gemini CLI  | `gemini`      | `gemini --acp -m <model>`        | 0.70.0          | `GEMINI_API_KEY`    |
-| Droid       | `droid`       | `droid exec --output-format acp` | 1.16.0          | `FACTORY_API_KEY`   |
+| Droid       | `droid`       | `droid exec --output-format acp` | 1.41.0          | `FACTORY_API_KEY`   |
 
 The minimum version is a numeric floor: a prerelease tag is shown but not
 compared, so `1.5.13-rc.1` meets `1.5.13`. Prerequisite pins, above, do
-compare prerelease tags.
+compare prerelease tags. Only preflight checks the minimum: a direct
+`consensus run` starts whatever version it finds, so preflight first.
 
 ### What every extended run gets
 
@@ -330,6 +332,11 @@ listed credential variable is forwarded; `--env-allow` is refused.
 - Install Factory Droid (see the [Factory docs](https://docs.factory.ai)),
   then sign in by running `droid` in a desktop terminal; that keychain sign-in
   is the smoke-tested route. `FACTORY_API_KEY` is accepted but untested.
+- The minimum is 1.41.0 because older versions can miss permission requests
+  that read-only runs rely on: 1.16.0 ran `git diff --output=<file>`, which
+  writes a file, without asking. In the same direct ACP test, 1.41.0 asked,
+  and rejecting the request prevented the write. Consensus rejects every
+  permission request.
 - Read-only mode is `normal`; Droid's ACP default, `auto-medium`, approves
   writes on its own. The model is set through the agent's `model` option and
   must be one it offers.
@@ -340,6 +347,15 @@ listed credential variable is forwarded; `--env-allow` is refused.
 - Signed out, Droid answers with a device-pairing code, and starts a new code
   for every session. Consensus redacts the code, in the `Your code: XXXX-XXXX`
   form Droid prints, wherever it reports it.
+- Signed in, Droid copies session contents to Factory by default, including
+  sessions on a custom model. To turn that off, set
+  `"cloudSessionSync": false` in `~/.factory/settings.json`; an organization
+  policy can override it. Factory's release notes for 1.16.0 say plans outside
+  Enterprise cannot turn it off, while its settings page describes it as a user
+  choice, so confirm it on your own plan before sending sensitive content.
+  Consensus does not change this setting. Droid's
+  `--tag local-only` is not a substitute: in ACP mode 1.41.0 accepts the flag
+  but does not apply the tag.
 - Accepted limits:
   - The `loop_*`, ConnectApp, and `computer_*` tools are not
     permission-gated in `normal` mode; only the brief line keeps Droid from
