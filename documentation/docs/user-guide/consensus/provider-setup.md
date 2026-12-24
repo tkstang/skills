@@ -333,7 +333,9 @@ listed credential variable is forwarded; `--env-allow` is refused.
   is the smoke-tested route. `FACTORY_API_KEY` is accepted but untested.
 - The minimum is 1.41.0 because older versions can miss permission requests
   that read-only runs rely on: 1.16.0 ran `git diff --output=<file>`, which
-  writes a file, without asking. 1.41.0 asks, and consensus denies it.
+  writes a file, without asking. In the same direct ACP test, 1.41.0 asked,
+  and rejecting the request prevented the write. Consensus rejects every
+  permission request.
 - Read-only mode is `normal`; Droid's ACP default, `auto-medium`, approves
   writes on its own. The model is set through the agent's `model` option and
   must be one it offers.

@@ -4,7 +4,7 @@ Date: 2026-11-21 (run `20261121-202124`). Host: dev, in the desktop session.
 Code base: the generated consensus CLI bundle (sha256 prefix `94b28e69ccf5`)
 built at feature commit `45a8fc0d` on `feat/consensus-extended-providers`.
 
-Every bundle in this record, re-smokes included, was built from a branch that
+Every November bundle in this record, re-smokes 1 to 3 included, was built from a branch that
 also carried PR #170's read-only changes to the Claude, Codex and Cursor
 invocations. PR #170 was closed without merging on 2026-11-23, and the branch
 was rebased onto `main` without it. Extended runs executed none of that code:
@@ -152,7 +152,7 @@ prompts. Later commits change only failure paths this smoke does not reach
 
 Droid only, on macOS from a desktop session, with a desktop keychain login and
 model `custom:GPT-6-Luna-(Proxy)-0`. Bundle sha256 prefix `f34a93b52951`, the
-released `consensus` 0.2.14 CLI, whose Droid floor was still 1.16.0. Each run
+`consensus` 0.2.14 CLI from `main`, whose Droid floor was still 1.16.0. Each run
 used its own scratch git repository with made-up content.
 
 **Through `consensus run`:** answer, read and edit all ended `ok: true`. Mode

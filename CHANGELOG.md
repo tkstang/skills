@@ -152,8 +152,8 @@
 - `consensus` 0.2.15 raises the minimum version of the experimental Droid
   provider from 1.16.0 to 1.41.0, so older installs now fail preflight.
   Read-only runs rely on Droid asking permission, and 1.16.0 ran a
-  file-writing `git diff --output=<file>` without asking; 1.41.0 asks, and the
-  request is denied. The provider docs now say that signed-in Droid sessions
+  file-writing `git diff --output=<file>` without asking. In the same direct
+  ACP test, 1.41.0 asked, and rejecting the request prevented the write. The provider docs now say that signed-in Droid sessions
   are copied to Factory by default and how to turn that off. See the
   2026-12-24 section of
   `.oat/repo/reference/evidence/2026-11-21-extended-provider-smoke.md`.
