@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Bootstrap a freshly created git worktree: copy local-only files that git does
 # not carry (env, local OAT config, local/archived projects, MCP configs),
-# sync OAT local paths, install dependencies, and refresh provider views.
+# sync OAT local paths, install dependencies, and refresh project provider views.
 
 current_root="$(git rev-parse --show-toplevel)"
 common_git_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
@@ -120,7 +120,8 @@ fi
 echo "running worktree bootstrap commands"
 pnpm install
 if command -v oat >/dev/null 2>&1; then
-  oat sync --scope all
+  # Project scope only: worktree setup must not change the user's own provider views.
+  oat sync --scope project
 fi
 
 echo "worktree init complete"

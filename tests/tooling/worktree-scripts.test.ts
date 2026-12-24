@@ -439,7 +439,10 @@ describe('scripts/worktree/init.sh', () => {
 
     const oatCalls = await readCalls<{ args: string[] }>(oatCallsPath);
     const oatInvocations = oatCalls.map((call) => call.args.join(' '));
-    expect(oatInvocations).toContain('sync --scope all');
+    // Worktree setup must never sync user-level provider views.
+    expect(oatInvocations.filter((call) => call.startsWith('sync'))).toEqual([
+      'sync --scope project',
+    ]);
 
     // Compare via realpath: macOS temp dirs resolve through a symlink
     // (/var/folders -> /private/var/folders), and `git rev-parse
