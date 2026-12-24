@@ -7,15 +7,16 @@ description: 'Git hooks in this repo: setup on pnpm install, pre-commit lint-sta
 
 ## Git hooks
 
-Hooks install automatically on `pnpm install`. Manage them with:
+`pnpm install` turns the hooks on, from the main checkout or any worktree. pnpm
+skips that step when dependencies are already up to date. To turn the hooks on
+without reinstalling:
 
 ```bash
-pnpm hooks:status
-pnpm hooks:disable-all
+pnpm run prepare
 ```
 
-Bypass a single commit with `git commit --no-verify`. Set `GIT_HOOKS=0` to skip
-hook setup entirely (CI/Docker).
+Bypass a single commit with `git commit --no-verify`, or any one Git command with
+`GIT_HOOKS=0`.
 
 ### Where each gate runs
 

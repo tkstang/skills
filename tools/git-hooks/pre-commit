@@ -1,4 +1,7 @@
 #!/bin/sh
+# Escape hatch: GIT_HOOKS=0 git ...
+[ "$GIT_HOOKS" = "0" ] && exit 0
+
 set -e
 
 if ! command -v pnpm >/dev/null 2>&1; then
