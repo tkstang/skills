@@ -83,6 +83,10 @@
 
 ### Changed
 
+- `babysit-pr` 1.0.3 starts T3 Code's PR watch only once the real CI run shows.
+  The watch counts a draft's skipped checks as passed, then never reports the
+  real run on the same commit.
+
 - `next-steps` 1.1.0, standalone and in `session` 0.9.3, always marks one
   recommended next step even when several follow, and writes each step so it
   stands on its own: it explains names the conversation coined, says how to do
