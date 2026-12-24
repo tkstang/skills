@@ -3,7 +3,7 @@ name: author-skill
 description: Use when any task creates, edits, migrates, audits, or reviews an agent skill or SKILL.md, including skill instructions, references, templates, helpers, tests, and packaging. Apply proactively without requiring an explicit skill invocation.
 metadata:
   author: Thomas Stang
-  version: '1.3.1'
+  version: '1.4.0'
 license: MIT
 compatibility: Agent Skills baseline; instruction-only, with no runtime or package dependencies.
 disable-model-invocation: false
@@ -118,6 +118,13 @@ Follow the repository's language, dependencies, test placement, and build conven
 do not introduce a new toolchain merely to author a skill. Exclude implementation-only
 tests from installed payloads. Resolve installed resources
 from the loaded skill location, with external prerequisites explicitly identified.
+
+For a skill run repeatedly against systems or sources that keep changing, consider a
+short closing step that suggests improvements to the skill's owner. Name the specific
+problems to look for, such as a procedure that no longer matches the system. Do not
+assume the person running the skill can edit its source or open a pull request. Offer
+that route only when the skill's audience has it. Say nothing when nothing came up,
+and leave the step out of short or one-off skills.
 
 ### Step 4: Verify the intended behavior
 

@@ -4,6 +4,10 @@
 
 ### Added
 
+- `author-skill` 1.4.0 suggests a closing self-improvement step for skills run
+  repeatedly against changing systems, without assuming the person running the
+  skill can open pull requests against it.
+
 - `catch-up` 1.0.0, standalone and in `session` 0.9.3, is a read-only catch-up
   that always says where the work stands, marks one recommended next step, gives
   the next steps in a recommended order with priorities and owners and enough context to act on each without

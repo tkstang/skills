@@ -27,6 +27,8 @@ The guide favors a clear trigger description, a focused `SKILL.md` for the
 normal workflow, and supporting references loaded only when needed. Executable
 helpers are reserved for behavior that benefits from deterministic code.
 Provider-specific fields and compatibility claims receive a separate check.
+For skills run repeatedly against changing systems, it considers a closing step
+that suggests improvements to the skill's owner.
 
 Verification follows the changed boundary: metadata and links for an
 instruction-only edit; generation, freshness, and focused tests for a
