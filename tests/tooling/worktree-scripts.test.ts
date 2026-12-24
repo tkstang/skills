@@ -8,6 +8,7 @@
 // unscrubbed GIT_DIR/GIT_WORK_TREE previously let a temp-git test suite
 // corrupt the real repository when run from inside a git hook.
 import { execFile as execFileCallback, spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import {
   mkdir,
   mkdtemp,
@@ -16,21 +17,18 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { fixtureBin, parseJsonl, repoRoot } from '../helpers/process.mjs';
 import { gitEnv } from '../helpers/git-env.mjs';
+import { fixtureBin, parseJsonl, repoRoot } from '../helpers/process.mjs';
 
 const execFile = promisify(execFileCallback);
 
-const validateScriptPath = path.join(
-  repoRoot,
-  'scripts/worktree/validate.sh',
-);
+const validateScriptPath = path.join(repoRoot, 'scripts/worktree/validate.sh');
 const initScriptPath = path.join(repoRoot, 'scripts/worktree/init.sh');
 const oatStubDir = path.join(repoRoot, 'tests/fixtures/bin-oat');
 
@@ -251,7 +249,9 @@ describe('scripts/worktree/init.sh', () => {
     // init.sh resolves the "main" worktree via `git rev-parse --git-common-dir`
     // from the target worktree, so this must be a real linked worktree pair,
     // not two unrelated repos.
-    const mainRoot = await mkdtemp(path.join(os.tmpdir(), 'worktree-init-main-'));
+    const mainRoot = await mkdtemp(
+      path.join(os.tmpdir(), 'worktree-init-main-'),
+    );
     cleanupDirs.push(mainRoot);
     await execFile('git', ['init', '-q'], { cwd: mainRoot, env: gitEnv() });
     await execFile('git', ['config', 'user.email', 'test@example.com'], {
@@ -268,21 +268,19 @@ describe('scripts/worktree/init.sh', () => {
       cwd: mainRoot,
       env: gitEnv(),
     });
-    await execFile(
-      'git',
-      ['branch', 'feature'],
-      { cwd: mainRoot, env: gitEnv() },
-    );
+    await execFile('git', ['branch', 'feature'], {
+      cwd: mainRoot,
+      env: gitEnv(),
+    });
 
     // Mirror this repo's own convention (`.worktrees/<wave>/<phase>`), which
     // init.sh's find-based copy steps deliberately exclude via
     // `-not -path "*/.worktrees/*"` / `-path "*/.worktrees" -prune`.
     const targetRoot = path.join(mainRoot, '.worktrees', 'target');
-    await execFile(
-      'git',
-      ['worktree', 'add', '-q', targetRoot, 'feature'],
-      { cwd: mainRoot, env: gitEnv() },
-    );
+    await execFile('git', ['worktree', 'add', '-q', targetRoot, 'feature'], {
+      cwd: mainRoot,
+      env: gitEnv(),
+    });
     // targetRoot is under mainRoot, which is already queued for cleanup.
 
     return { mainRoot, targetRoot };
@@ -315,10 +313,7 @@ describe('scripts/worktree/init.sh', () => {
     // Representative fixtures for copy_matching_files' three -o patterns
     // (init.sh:95-98): a top-level .mcp.json, a nested .claude/settings.local.json,
     // and a nested .cursor/mcp.json.
-    await writeFile(
-      path.join(mainRoot, '.mcp.json'),
-      '{"mcpServers":{}}\n',
-    );
+    await writeFile(path.join(mainRoot, '.mcp.json'), '{"mcpServers":{}}\n');
     await mkdir(path.join(mainRoot, '.claude'), { recursive: true });
     await writeFile(
       path.join(mainRoot, '.claude/settings.local.json'),
@@ -419,20 +414,16 @@ describe('scripts/worktree/init.sh', () => {
     const callsPath = path.join(artifacts, 'calls.jsonl');
     const oatCallsPath = path.join(artifacts, 'oat-calls.jsonl');
 
-    const result = await runScript(
-      initScriptPath,
-      targetRoot,
-      {
-        env: pnpmStubEnv(
-          {
-            PNPM_STUB_CALLS_JSONL: callsPath,
-            OAT_STUB_CALLS_JSONL: oatCallsPath,
-            SKIP_S3_ARCHIVE_SYNC: '1',
-          },
-          [oatStubDir],
-        ),
-      },
-    );
+    const result = await runScript(initScriptPath, targetRoot, {
+      env: pnpmStubEnv(
+        {
+          PNPM_STUB_CALLS_JSONL: callsPath,
+          OAT_STUB_CALLS_JSONL: oatCallsPath,
+          SKIP_S3_ARCHIVE_SYNC: '1',
+        },
+        [oatStubDir],
+      ),
+    });
 
     expect(result.code, result.stderr).toBe(0);
     expect(result.stdout).not.toMatch(/oat not on PATH/);
