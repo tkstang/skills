@@ -149,6 +149,17 @@
 
 ### Fixed
 
+- `consensus` 0.2.15 raises the minimum version of the experimental Droid
+  provider from 1.16.0 to 1.41.0, so older installs now fail preflight.
+  Read-only runs rely on Droid asking permission, and 1.16.0 ran a
+  file-writing `git diff --output=<file>` without asking; 1.41.0 asks, and the
+  request is denied. The provider docs now say that signed-in Droid sessions
+  are copied to Factory by default and how to turn that off. See the
+  2026-12-24 section of
+  `.oat/repo/reference/evidence/2026-11-21-extended-provider-smoke.md`.
+  The shared runtime refresh bumps `consensus-create` 0.1.27, `consensus-decide` 0.1.27, `consensus-delegate` 0.2.3, `consensus-evaluate` 0.1.31, `consensus-panel` 0.1.24, `consensus-plan` 0.1.27, `consensus-refine` 0.1.30, `consensus-review` 0.3.2, `phone-a-friend` 0.3.6, `session-observer` 1.1.8, `session-observer-collab` 1.0.86 and
+  `session-fork-to-destination` 0.3.13 (`session` 0.9.4).
+
 - `seshtk-cli` 1.1.1 (`session` 0.9.2) names Session Toolkit 0.2.0 as its verified
   baseline and in its install and `npx` commands. They still named 0.1.0, which
   cannot read a transcript backward. The root README, the package README and the

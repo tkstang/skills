@@ -710,7 +710,7 @@ describe('extended provider registration', () => {
   it.each([
     ['antigravity', 'agy', '1.5.13'],
     ['gemini', 'gemini', '0.70.0'],
-    ['droid', 'droid', '1.16.0'],
+    ['droid', 'droid', '1.41.0'],
   ])(
     'registers %s as an admitted extended provider probed by --version only, with a numeric floor',
     async (id, command, floor) => {
@@ -856,7 +856,7 @@ describe('node probe command runner', () => {
       status: 'unavailable',
       diagnostics: {
         warnings: [
-          'PROVIDER_VERSION_UNSUPPORTED: droid version is below required 1.16.0',
+          'PROVIDER_VERSION_UNSUPPORTED: droid version is below required 1.41.0',
         ],
       },
     });
@@ -891,16 +891,16 @@ describe('node probe command runner', () => {
   it.each([
     [
       'zqliteralcredential4711',
-      'droid 1.17.0-zqliteralcredential4711+meta',
+      'droid 1.42.0-zqliteralcredential4711+meta',
       undefined,
       'ready',
     ],
-    ['123456', 'droid 1.17.123456-rc.2', undefined, 'ready'],
-    ['0123456', 'droid 1.17.0123456', undefined, 'ready'],
+    ['123456', 'droid 1.42.123456-rc.2', undefined, 'ready'],
+    ['0123456', 'droid 1.42.0123456', undefined, 'ready'],
     // Too large to round-trip, so the version is unparseable.
     [
       '98765432109876543210',
-      'droid 1.17.98765432109876543210',
+      'droid 1.42.98765432109876543210',
       undefined,
       'unavailable',
     ],
@@ -931,9 +931,9 @@ describe('node probe command runner', () => {
   );
 
   it.each([
-    ['droid 1.16.0+sha.zq-literal-4711 (build abc)', '1.16.0'],
-    ['droid 1.17.0-rc.2 linux', '1.17.0-rc.2'],
-    ['droid 1.18.0-beta-x.1+meta', '1.18.0'],
+    ['droid 1.41.0+sha.zq-literal-4711 (build abc)', '1.41.0'],
+    ['droid 1.42.0-rc.2 linux', '1.42.0-rc.2'],
+    ['droid 1.43.0-beta-x.1+meta', '1.43.0'],
   ])(
     'publishes only the release of extended version output %j',
     async (line, version) => {
