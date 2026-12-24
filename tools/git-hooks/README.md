@@ -26,8 +26,7 @@ A one-time repo-wide `oxfmt` lands in a separate follow-up.
 `tools/git-hooks`. All worktrees share that setting, and each runs the hooks from
 its own branch.
 
-pnpm skips `prepare` when dependencies are already up to date. To turn the hooks
-on without reinstalling, run:
+To turn the hooks on without reinstalling, run:
 
 ```bash
 pnpm run prepare

@@ -7,9 +7,8 @@ description: 'Git hooks in this repo: setup on pnpm install, pre-commit lint-sta
 
 ## Git hooks
 
-`pnpm install` turns the hooks on, from the main checkout or any worktree. pnpm
-skips that step when dependencies are already up to date. To turn the hooks on
-without reinstalling:
+`pnpm install` turns the hooks on, from the main checkout or any worktree. To
+turn them on without reinstalling:
 
 ```bash
 pnpm run prepare

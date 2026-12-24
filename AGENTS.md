@@ -106,7 +106,7 @@ symlinked product entry automatically.
 
 - Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject` (e.g. `feat(consensus): add parallel_revision mode`, `fix(p07-t05): persist routing metadata`, `docs: update README`). Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`, `build`, `perf`.
 - Commit your work, and keep commits atomic: one logical change per commit, each leaving the tree buildable with its generated payloads, tests, and docs alongside the source they belong to. Split unrelated changes (a new skill, a tooling fix, an instruction edit) into separate commits instead of one end-of-task commit.
-- This is enforced locally by the `commit-msg` git hook (`commitlint`) and in CI on pull requests. `pnpm install` turns the hooks on, from any worktree; if it has nothing to install, run `pnpm run prepare`. Bypass a single commit with `git commit --no-verify`, or any one Git command with `GIT_HOOKS=0`.
+- This is enforced locally by the `commit-msg` git hook (`commitlint`) and in CI on pull requests. `pnpm install` turns the hooks on, from any worktree; `pnpm run prepare` does the same without reinstalling. Bypass a single commit with `git commit --no-verify`, or any one Git command with `GIT_HOOKS=0`.
 
 ## Worktrees
 

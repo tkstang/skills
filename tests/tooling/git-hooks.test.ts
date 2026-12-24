@@ -169,6 +169,11 @@ describe('tools/install-hooks.mjs', () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'git-hooks-repo-'));
     cleanupDirs.push(root);
     await execFile('git', ['init', '-q'], { cwd: root, env: gitEnv() });
+    // A local value outranks any global core.hooksPath on this machine.
+    await execFile('git', ['config', 'core.hooksPath', 'local-hooks'], {
+      cwd: root,
+      env: gitEnv(),
+    });
 
     // A directory standing in for "somewhere outside the scratch repo" —
     // e.g. the real repo's .git/hooks in the actual prior-incident scenario.
@@ -232,7 +237,7 @@ describe('tools/install-hooks.mjs', () => {
       ['rev-parse', '--git-path', 'hooks'],
       { cwd: root, env: scrubbed },
     );
-    expect(scrubbedProbe.stdout.trim()).toBe('.git/hooks');
+    expect(scrubbedProbe.stdout.trim()).toBe('local-hooks');
   });
 });
 
