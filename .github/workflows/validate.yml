@@ -41,7 +41,7 @@ jobs:
       github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     env:
-      GIT_HOOKS: "0" # skip git-hook setup in CI
+      GIT_HOOKS: "0" # skip git hooks in CI
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

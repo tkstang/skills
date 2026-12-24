@@ -25,4 +25,4 @@ pull requests. Hooks install automatically on `pnpm install`.
 
 Bypass a single commit with `git commit --no-verify`.
 
-Set `GIT_HOOKS=0` to skip hook setup entirely (CI/Docker).
+Set `GIT_HOOKS=0` to skip the hooks for any one Git command.

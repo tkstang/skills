@@ -1,28 +1,18 @@
-// Characterization tests for tools/git-hooks/manage-hooks.mjs and the four
-// thin hook scripts it installs (commit-msg, pre-commit, pre-push,
-// post-checkout).
+// Tests for tools/install-hooks.mjs and the four thin hook scripts it turns on
+// (commit-msg, pre-commit, pre-push, post-checkout).
 //
-// manage-hooks.mjs resolves both its hook *source* directory
-// (`path.resolve('tools/git-hooks')`) and its *target* `.git/hooks` directory
-// (`git rev-parse --git-path hooks`) relative to the current working
-// directory — so every invocation here runs against a scratch git repo that
-// also has its own `tools/git-hooks/` copy, with `cwd` set to that scratch
-// repo. Running it with cwd pointed at the real repo (even with GIT_DIR
-// scrubbed) would write/unlink hooks in the *real* .git/hooks — the same
-// class of mistake the prior-incident rule in tests/helpers/git-env.mjs
-// guards against. Every spawned `git` call also goes through that scrub.
+// install-hooks.mjs configures the repository that contains it, so the test
+// runs a copy inside a scratch repo; running the real one would change this
+// repo's Git config. Every spawned `git` call also goes through the scrub in
+// tests/helpers/git-env.mjs.
 import { execFile as execFileCallback, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import {
-  chmod,
   copyFile,
-  lstat,
   mkdir,
   mkdtemp,
-  readdir,
   readFile,
   rm,
-  symlink as fsSymlink,
   writeFile,
 } from 'node:fs/promises';
 import os from 'node:os';
@@ -37,7 +27,8 @@ import { fixtureBin, repoRoot } from '../helpers/process.mjs';
 const execFile = promisify(execFileCallback);
 
 const realHooksDir = path.join(repoRoot, 'tools/git-hooks');
-const manageHooksScript = path.join(realHooksDir, 'manage-hooks.mjs');
+const installHooksPath = 'tools/install-hooks.mjs';
+const installHooksScript = path.join(repoRoot, installHooksPath);
 const hookNames = ['commit-msg', 'pre-commit', 'pre-push', 'post-checkout'];
 
 const cleanupDirs: string[] = [];
@@ -133,223 +124,56 @@ async function readCalls<T = { step: string }>(
     .map((line) => JSON.parse(line) as T);
 }
 
-describe('tools/git-hooks/manage-hooks.mjs', () => {
-  async function makeScratchHooksRepo(): Promise<string> {
+describe('tools/install-hooks.mjs', () => {
+  it('setup from a linked worktree makes each checkout run its own tracked hook', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'git-hooks-repo-'));
+    cleanupDirs.push(root);
+    const primary = path.join(root, 'primary');
+    const linked = path.join(root, 'linked');
+    const git = (cwd: string, args: string[], env: NodeJS.ProcessEnv = {}) =>
+      execFile('git', args, { cwd, env: gitEnv(env) });
+
+    await mkdir(path.join(primary, 'tools/git-hooks'), { recursive: true });
+    await copyFile(installHooksScript, path.join(primary, installHooksPath));
+    await writeFile(path.join(primary, 'tools/git-hooks/README.md'), 'hooks\n');
+    await git(primary, ['init', '-q']);
+    await git(primary, ['config', 'user.email', 'test@example.com']);
+    await git(primary, ['config', 'user.name', 'Test']);
+    await git(primary, ['add', '-A']);
+    await git(primary, ['commit', '-qm', 'base']);
+    await git(primary, ['worktree', 'add', '-qb', 'linked', linked]);
+
+    const setup = await run(
+      process.execPath,
+      [path.join(linked, installHooksPath)],
+      linked,
+      gitEnv(),
+    );
+    expect(setup.code, setup.stderr).toBe(0);
+
+    for (const [name, checkout] of Object.entries({ primary, linked })) {
+      await writeFile(
+        path.join(checkout, 'tools/git-hooks/commit-msg'),
+        `#!/bin/sh\nprintf '${name}' > "$HOOK_MARKER"\n`,
+        { mode: 0o755 },
+      );
+      const marker = path.join(root, `${name}-marker`);
+      await git(checkout, ['commit', '--allow-empty', '-qm', 'change'], {
+        HOOK_MARKER: marker,
+      });
+      expect(await readFile(marker, 'utf8')).toBe(name);
+    }
+  });
+
+  it('scrubs an inherited GIT_CONFIG_* core.hooksPath injection (F1 regression)', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'git-hooks-repo-'));
     cleanupDirs.push(root);
     await execFile('git', ['init', '-q'], { cwd: root, env: gitEnv() });
-
-    // manage-hooks.mjs resolves its hook SOURCE dir relative to cwd too, so
-    // the scratch repo needs its own tools/git-hooks/ copy of the real
-    // scripts (executable bit included).
-    const scratchHooksDir = path.join(root, 'tools/git-hooks');
-    await mkdir(scratchHooksDir, { recursive: true });
-    for (const hook of hookNames) {
-      const dest = path.join(scratchHooksDir, hook);
-      await copyFile(path.join(realHooksDir, hook), dest);
-      await chmod(dest, 0o755);
-    }
-
-    return root;
-  }
-
-  function gitHooksDirFor(root: string): string {
-    return path.join(root, '.git/hooks');
-  }
-
-  async function runManageHooks(
-    root: string,
-    args: string[],
-  ): Promise<RunResult> {
-    return run(process.execPath, [manageHooksScript, ...args], root, gitEnv());
-  }
-
-  it('status reports every hook as not installed on a fresh repo', async () => {
-    const root = await makeScratchHooksRepo();
-
-    const result = await runManageHooks(root, ['status']);
-
-    expect(result.code).toBe(0);
-    for (const hook of hookNames) {
-      expect(result.stdout).toMatch(new RegExp(`${hook}\\s+.*Not installed`));
-    }
-  });
-
-  it('enable-all installs executable dispatchers in the resolved hooks dir', async () => {
-    const root = await makeScratchHooksRepo();
-    const gitHooksDir = gitHooksDirFor(root);
-
-    const result = await runManageHooks(root, ['enable-all']);
-    expect(result.code).toBe(0);
-
-    for (const hook of hookNames) {
-      const hookPath = path.join(gitHooksDir, hook);
-      const linkStat = await lstat(hookPath);
-      expect(linkStat.isFile(), `${hook} should be a regular file`).toBe(true);
-      expect(linkStat.mode & 0o100, `${hook} should be executable`).not.toBe(0);
-      const dispatcher = await readFile(hookPath, 'utf8');
-      expect(dispatcher).toContain(`hook_name='${hook}'`);
-      expect(dispatcher).toContain('git rev-parse --show-toplevel');
-    }
-
-    // enable-all round trip: status now reports every hook Enabled.
-    const status = await runManageHooks(root, ['status']);
-    for (const hook of hookNames) {
-      expect(status.stdout).toMatch(new RegExp(`${hook}\\s+.*Enabled`));
-    }
-
-    // .disabled-hooks must not exist after a clean enable-all.
-    expect(existsSync(path.join(gitHooksDir, '.disabled-hooks'))).toBe(false);
-  });
-
-  it('dispatches a linked-worktree hook to that worktree tracked body', async () => {
-    const root = await makeScratchHooksRepo();
-    await execFile('git', ['config', 'user.email', 'test@example.com'], {
+    // A local value outranks any global core.hooksPath on this machine.
+    await execFile('git', ['config', 'core.hooksPath', 'local-hooks'], {
       cwd: root,
       env: gitEnv(),
     });
-    await execFile('git', ['config', 'user.name', 'Test'], {
-      cwd: root,
-      env: gitEnv(),
-    });
-    await execFile('git', ['add', '-A'], { cwd: root, env: gitEnv() });
-    await execFile('git', ['commit', '-qm', 'base'], {
-      cwd: root,
-      env: gitEnv(),
-    });
-
-    const linkedRoot = await mkdtemp(
-      path.join(os.tmpdir(), 'git-hooks-linked-'),
-    );
-    await rm(linkedRoot, { recursive: true, force: true });
-    cleanupDirs.push(linkedRoot);
-    await execFile('git', ['worktree', 'add', '-qb', 'linked', linkedRoot], {
-      cwd: root,
-      env: gitEnv(),
-    });
-
-    const primaryHook = path.join(root, 'tools/git-hooks/commit-msg');
-    const linkedHook = path.join(linkedRoot, 'tools/git-hooks/commit-msg');
-    await writeFile(
-      primaryHook,
-      '#!/bin/sh\nprintf "primary\\n" > "$HOOK_MARKER"\n',
-      { mode: 0o755 },
-    );
-    await writeFile(
-      linkedHook,
-      '#!/bin/sh\nprintf "linked\\n" > "$HOOK_MARKER"\n',
-      { mode: 0o755 },
-    );
-
-    const enabled = await runManageHooks(root, ['enable', 'commit-msg']);
-    expect(enabled.code, enabled.stderr).toBe(0);
-
-    const marker = path.join(linkedRoot, 'hook-marker.txt');
-    await writeFile(path.join(linkedRoot, 'change.txt'), 'linked worktree\n');
-    await execFile('git', ['add', 'change.txt'], {
-      cwd: linkedRoot,
-      env: gitEnv(),
-    });
-    await execFile('git', ['commit', '-qm', 'linked change'], {
-      cwd: linkedRoot,
-      env: gitEnv({ HOOK_MARKER: marker }),
-    });
-
-    expect(await readFile(marker, 'utf8')).toBe('linked\n');
-  });
-
-  it('linked setup replaces a legacy symlink bound to the primary checkout', async () => {
-    const root = await makeScratchHooksRepo();
-    const gitHooksDir = gitHooksDirFor(root);
-    await execFile('git', ['config', 'user.email', 'test@example.com'], {
-      cwd: root,
-      env: gitEnv(),
-    });
-    await execFile('git', ['config', 'user.name', 'Test'], {
-      cwd: root,
-      env: gitEnv(),
-    });
-    await execFile('git', ['add', '-A'], { cwd: root, env: gitEnv() });
-    await execFile('git', ['commit', '-qm', 'base'], {
-      cwd: root,
-      env: gitEnv(),
-    });
-
-    const linkedRoot = await mkdtemp(
-      path.join(os.tmpdir(), 'git-hooks-setup-linked-'),
-    );
-    await rm(linkedRoot, { recursive: true, force: true });
-    cleanupDirs.push(linkedRoot);
-    await execFile(
-      'git',
-      ['worktree', 'add', '-qb', 'setup-linked', linkedRoot],
-      {
-        cwd: root,
-        env: gitEnv(),
-      },
-    );
-    await mkdir(gitHooksDir, { recursive: true });
-
-    for (const hook of hookNames) {
-      const hookPath = path.join(gitHooksDir, hook);
-      const sourcePath = path.join(root, 'tools/git-hooks', hook);
-      await fsSymlink(path.relative(gitHooksDir, sourcePath), hookPath);
-    }
-
-    const result = await runManageHooks(linkedRoot, ['setup']);
-    expect(result.code, result.stderr).toBe(0);
-
-    for (const hook of hookNames) {
-      const hookPath = path.join(gitHooksDir, hook);
-      expect((await lstat(hookPath)).isFile()).toBe(true);
-      expect(await readFile(hookPath, 'utf8')).toContain(`hook_name='${hook}'`);
-    }
-  });
-
-  it('setup preserves a custom executable regular hook', async () => {
-    const root = await makeScratchHooksRepo();
-    const hookPath = path.join(gitHooksDirFor(root), 'commit-msg');
-    const customBody = '#!/bin/sh\nexit 0\n';
-    await mkdir(path.dirname(hookPath), { recursive: true });
-    await writeFile(hookPath, customBody, { mode: 0o755 });
-
-    const result = await runManageHooks(root, ['setup']);
-    expect(result.code, result.stderr).toBe(0);
-    expect(await readFile(hookPath, 'utf8')).toBe(customBody);
-  });
-
-  it('disable-all removes symlinks and records intentional disablement', async () => {
-    const root = await makeScratchHooksRepo();
-    const gitHooksDir = gitHooksDirFor(root);
-
-    await runManageHooks(root, ['enable-all']);
-    const result = await runManageHooks(root, ['disable-all']);
-    expect(result.code).toBe(0);
-
-    for (const hook of hookNames) {
-      expect(existsSync(path.join(gitHooksDir, hook))).toBe(false);
-    }
-
-    const disabledFile = path.join(gitHooksDir, '.disabled-hooks');
-    expect(existsSync(disabledFile)).toBe(true);
-    const disabledContents = (await readFile(disabledFile, 'utf8'))
-      .trim()
-      .split('\n')
-      .toSorted();
-    expect(disabledContents).toEqual(hookNames.toSorted());
-
-    // disable-all round trip: status now reports every hook intentionally disabled.
-    const status = await runManageHooks(root, ['status']);
-    for (const hook of hookNames) {
-      expect(status.stdout).toMatch(
-        new RegExp(`${hook}\\s+.*Disabled \\(intentional\\)`),
-      );
-    }
-  });
-
-  it('scrubs an inherited GIT_CONFIG_* core.hooksPath injection so it cannot redirect the mutation target (F1 regression)', async () => {
-    const root = await makeScratchHooksRepo();
-    const gitHooksDir = gitHooksDirFor(root);
 
     // A directory standing in for "somewhere outside the scratch repo" —
     // e.g. the real repo's .git/hooks in the actual prior-incident scenario.
@@ -362,8 +186,7 @@ describe('tools/git-hooks/manage-hooks.mjs', () => {
     // Simulate the inherited-environment leak: something upstream (e.g. a
     // git hook, or CI) has GIT_CONFIG_COUNT/KEY_0/VALUE_0 set in the
     // *parent* process env, injecting core.hooksPath=<sentinelDir>. A
-    // correct gitEnv() must strip this before it ever reaches a spawned
-    // `git` (or, transitively, manage-hooks.mjs's own `git` subprocess).
+    // correct gitEnv() must strip this before it ever reaches a spawned `git`.
     const previous = {
       GIT_CONFIG_COUNT: process.env.GIT_CONFIG_COUNT,
       GIT_CONFIG_KEY_0: process.env.GIT_CONFIG_KEY_0,
@@ -409,23 +232,12 @@ describe('tools/git-hooks/manage-hooks.mjs', () => {
     );
     expect(unscrubbedProbe.stdout.trim()).toBe(sentinelDir);
 
-    const result = await run(
-      process.execPath,
-      [manageHooksScript, 'enable-all'],
-      root,
-      scrubbed,
+    const scrubbedProbe = await execFile(
+      'git',
+      ['rev-parse', '--git-path', 'hooks'],
+      { cwd: root, env: scrubbed },
     );
-    expect(result.code, result.stderr).toBe(0);
-
-    // Sentinel dir (standing in for "outside the scratch repo") must remain
-    // untouched.
-    expect(await readdir(sentinelDir)).toEqual([]);
-
-    // The scratch repo's own .git/hooks must be the actual mutation target.
-    for (const hook of hookNames) {
-      const linkStat = await lstat(path.join(gitHooksDir, hook));
-      expect(linkStat.isFile(), `${hook} should be a regular file`).toBe(true);
-    }
+    expect(scrubbedProbe.stdout.trim()).toBe('local-hooks');
   });
 });
 
@@ -444,6 +256,23 @@ describe('git hook scripts (delegation and exit-code propagation)', () => {
     });
     return root;
   }
+
+  it('every hook does nothing when GIT_HOOKS=0', async () => {
+    const root = await makeScratchHookRunRepo();
+    const artifacts = await makeScratchArtifactDir();
+    const callsPath = path.join(artifacts, 'calls.jsonl');
+
+    for (const hook of hookNames) {
+      const result = await run(
+        'sh',
+        [path.join(realHooksDir, hook), 'missing-old', 'missing-new', '1'],
+        root,
+        pnpmStubEnv({ PNPM_STUB_CALLS_JSONL: callsPath, GIT_HOOKS: '0' }),
+      );
+      expect(result.code, `${hook}: ${result.stderr}`).toBe(0);
+    }
+    expect(await readCalls(callsPath)).toEqual([]);
+  });
 
   it('commit-msg delegates to `pnpm exec commitlint` and propagates its exit code', async () => {
     const root = await makeScratchHookRunRepo();

@@ -13,8 +13,8 @@
 // GIT_CONFIG_VALUE_n/GIT_CONFIG_PARAMETERS — git's environment-based config
 // injection mechanism. An inherited `GIT_CONFIG_KEY_0=core.hooksPath` +
 // `GIT_CONFIG_VALUE_0=<dir>` survives a named-list scrub and redirects
-// `git rev-parse --git-path hooks` (and therefore manage-hooks.mjs's mutation
-// target) to an arbitrary directory outside the scratch repo. Scrub the
+// `git rev-parse --git-path hooks` to an arbitrary directory outside the
+// scratch repo. Scrub the
 // entire GIT_* prefix instead of enumerating known variables, so any current
 // or future git env-config mechanism is covered. Callers that need a
 // specific GIT_* value (e.g. GIT_AUTHOR_DATE for deterministic commits) pass
