@@ -6,3 +6,5 @@ onlyBuiltDependencies:
   - sharp
 overrides:
   mdast-util-to-markdown: 2.1.2
+  # Fixes two critical advisories; oxfmt 0.36 pins the older version exactly.
+  tinypool@>=2.0.0 <2.1.2: 2.1.2

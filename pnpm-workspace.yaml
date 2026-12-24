@@ -1,2 +1,7 @@
 packages:
   - packages/session-toolkit
+
+# oxfmt pins a vulnerable tinypool exactly (GHSA criticals fixed in 2.1.2).
+# Remove this once oxfmt is 0.68 or later.
+overrides:
+  tinypool@>=2.0.0 <2.1.2: 2.1.2

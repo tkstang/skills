@@ -249,7 +249,7 @@ acceptance have been recorded.
 
 ### Prepare and review the candidate
 
-Keep pnpm 10.13.1 and use Node 24 for release tooling. Consumer support remains
+Keep pnpm 10.34.10 and use Node 24 for release tooling. Consumer support remains
 Node 22.0.0 and 24. In a clean checkout, with output outside the repository:
 
 ```sh
