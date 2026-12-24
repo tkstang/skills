@@ -169,9 +169,9 @@ polling around the host watcher.
 T3's watch counts skipped checks as passed. A repository that skips CI on drafts
 makes it report "All N checks passed" when nothing ran, and it then stays silent
 when the real run passes on the same commit. So don't start the watch while only
-skipped checks show. After marking a draft ready, wait until `gh pr checks`
-lists the real run for the current head as pending, then call
-`watch_pull_request`. If the PR was already watched, call
+skipped checks show. After marking a draft ready, look in `gh pr checks` for the
+real run on the current head. While it is pending, call `watch_pull_request`; if
+it has already finished, use its result. If the PR was already watched, call
 `unwatch_pull_request` first: watching again starts from what it sees then.
 
 Without a host watcher, poll in the active session at a practical interval,
