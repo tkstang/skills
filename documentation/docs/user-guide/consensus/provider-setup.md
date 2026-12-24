@@ -182,7 +182,8 @@ delegate fallback, and panel auto-fill never pick them.
 
 The minimum version is a numeric floor: a prerelease tag is shown but not
 compared, so `1.5.13-rc.1` meets `1.5.13`. Prerequisite pins, above, do
-compare prerelease tags.
+compare prerelease tags. Only preflight checks the minimum: a direct
+`consensus run` starts whatever version it finds, so preflight first.
 
 ### What every extended run gets
 
@@ -349,7 +350,10 @@ listed credential variable is forwarded; `--env-allow` is refused.
 - Signed in, Droid copies session contents to Factory by default, including
   sessions on a custom model. To turn that off, set
   `"cloudSessionSync": false` in `~/.factory/settings.json`; an organization
-  policy can override it. Consensus does not change this setting. Droid's
+  policy can override it. Factory's release notes for 1.16.0 say plans outside
+  Enterprise cannot turn it off, while its settings page describes it as a user
+  choice, so confirm it on your own plan before sending sensitive content.
+  Consensus does not change this setting. Droid's
   `--tag local-only` is not a substitute: in ACP mode 1.41.0 accepts the flag
   but does not apply the tag.
 - Accepted limits:

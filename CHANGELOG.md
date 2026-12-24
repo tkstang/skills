@@ -150,7 +150,8 @@
 ### Fixed
 
 - `consensus` 0.2.15 raises the minimum version of the experimental Droid
-  provider from 1.16.0 to 1.41.0, so older installs now fail preflight.
+  provider from 1.16.0 to 1.41.0, so older installs now fail preflight
+  (`consensus run` itself does not check the version).
   Read-only runs rely on Droid asking permission, and 1.16.0 ran a
   file-writing `git diff --output=<file>` without asking. In the same direct
   ACP test, 1.41.0 asked, and rejecting the request prevented the write. The provider docs now say that signed-in Droid sessions

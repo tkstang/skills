@@ -24,8 +24,8 @@ export interface AcpProviderDescriptor {
   // Credential variables the child inherits.
   credential_env: readonly string[];
   install_hint: string;
-  // Numeric floor for `<executable> --version`: the oldest version consensus
-  // accepts, live-tested on at least one sign-in route.
+  // Numeric floor for `<executable> --version`: the oldest version preflight
+  // accepts, live-tested on at least one sign-in route. `run` does not check it.
   minimum_version: string;
   launch_args: readonly string[];
   // How a model is chosen: a session config option confirmed from the
