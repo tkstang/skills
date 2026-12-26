@@ -1,10 +1,18 @@
 # Keep only what a reader may see from one page of `seshtk parse --json`.
-# Arguments: since (inclusive) and until (exclusive), as UTC ISO times or "".
+# Arguments: since (inclusive) and until (exclusive), as UTC dates or times such as
+# 2026-12-01 or 2026-12-01T09:30:00Z, or "".
+def bound:
+  if . == "" then null
+  else (capture("^(?<day>\\d{4}-\\d{2}-\\d{2})(T(?<time>\\d{2}:\\d{2})(:(?<sec>\\d{2})(\\.(?<ms>\\d{3}))?)?Z)?$")
+    // error("Use a UTC date or time, such as 2026-12-01 or 2026-12-01T09:30:00Z."))
+    | "\(.day)T\(.time // "00:00"):\(.sec // "00").\(.ms // "000")Z"
+  end;
+($since | bound) as $from | ($until | bound) as $to |
 if .ok | not then {error: .error} else
 .data as $page
 | (reduce $page.records[] as $r ({}; .[$r.recordIndex | tostring] = $r.sourceOrdinal)) as $ordinal
 | [ $page.messages[]
-    | select(.at == null or (($since == "" or .at >= $since) and ($until == "" or .at < $until))) ] as $kept
+    | select(.at == null or (($from == null or .at >= $from) and ($to == null or .at < $to))) ] as $kept
 | {
     nextCursor: $page.nextCursor,
     coverage: $page.coverage,

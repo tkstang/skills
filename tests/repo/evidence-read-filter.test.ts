@@ -44,6 +44,7 @@ describe.skipIf(!jq)('evidence-search reading filter', () => {
         ['--arg', 'since', since, '--arg', 'until', until, '-f', filter],
         {
           encoding: 'utf8',
+          stdio: ['pipe', 'pipe', 'pipe'],
           input: JSON.stringify({
             ok: true,
             data: await parseTranscript({ runtime, path }),
@@ -71,6 +72,43 @@ describe.skipIf(!jq)('evidence-search reading filter', () => {
     });
   });
 
+  it('applies exact bounds, whatever precision they are written in', async () => {
+    const { path } = writeClaudeSession(temp.home, {
+      cwd: '/work/app',
+      records: (env) =>
+        ['11:59:59.999', '12:00:00.000', '12:00:00.700'].map((time) =>
+          claudeUser({ ...env, timestamp: `2026-12-26T${time}Z` }, time),
+        ),
+    });
+    const texts = async (since: string, until: string) =>
+      (await read('claude-code', path, since, until)).messages.map(
+        ({ text }: { text: string }) => text,
+      );
+    for (const noon of [
+      '2026-12-26T12:00Z',
+      '2026-12-26T12:00:00Z',
+      '2026-12-26T12:00:00.000Z',
+    ]) {
+      expect(await texts('', noon)).toEqual(['11:59:59.999']);
+      expect(await texts(noon, '')).toEqual(['12:00:00.000', '12:00:00.700']);
+    }
+    await expect(read('claude-code', path, 'last week')).rejects.toThrow();
+  });
+
+  it('marks a shortened message as cut', async () => {
+    const { path } = writeClaudeSession(temp.home, {
+      cwd: '/work/app',
+      records: (env) => [
+        claudeUser(env, 'a'.repeat(2000)),
+        claudeUser(env, `${'a'.repeat(2000)}b`),
+      ],
+    });
+    const { messages } = await read('claude-code', path);
+    expect(messages[0]).toMatchObject({ text: 'a'.repeat(2000) });
+    expect(messages[0].cut).toBeUndefined();
+    expect(messages[1]).toMatchObject({ text: 'a'.repeat(2000), cut: true });
+  });
+
   it('cites where a Cursor message was written and marks it untimed', async () => {
     const { path } = writeCursorTranscript(temp.home, {
       cwd: '/work/app',
@@ -78,8 +116,13 @@ describe.skipIf(!jq)('evidence-search reading filter', () => {
     });
     const { messages } = await read('cursor', path, '2026-12-01');
     expect(messages).toMatchObject([
-      { role: 'user', sourceOrdinal: 0, untimed: true },
-      { role: 'assistant', sourceOrdinal: 1, untimed: true },
+      {
+        role: 'user',
+        sourceOrdinal: 0,
+        untimed: true,
+        text: expect.stringContaining('ask'),
+      },
+      { role: 'assistant', sourceOrdinal: 1, untimed: true, text: 'reply' },
     ]);
   });
 });
