@@ -149,6 +149,38 @@ describe('message authors', () => {
       'person',
       'agent',
     ]);
+    // The reader drops text with a command tag, but not who opened the message.
+    const command = `${MARKER} <command-name>/x</command-name>`;
+    expect(await kinds([command, 'ship it'])).toEqual(['agent']);
+  });
+
+  it('labels a message the same with and without tool results', async () => {
+    const { path } = writeClaudeSession(temp.home, {
+      cwd: '/work/app',
+      records: (env) => [
+        claudeUser(env, '', {
+          message: {
+            role: 'user',
+            content: [
+              { type: 'tool_result', tool_use_id: 't', content: 'output' },
+              { type: 'text', text: MARKER },
+              { type: 'text', text: 'ship it' },
+            ],
+          },
+        }),
+      ],
+    });
+    for (const includeToolResults of [false, true]) {
+      const page = await parseTranscript({
+        runtime: 'claude-code',
+        path,
+        includeToolResults,
+      });
+      expect(page.messages.at(-1)).toMatchObject({
+        text: 'ship it',
+        author: { kind: 'agent' },
+      });
+    }
   });
 
   it('never presents an answer to the agent as the person’s own words', async () => {
@@ -270,20 +302,29 @@ describe('message times', () => {
   });
 
   it('reports null where the runtime records no time', async () => {
-    const path = writeJsonl(`${temp.root}/cursor.jsonl`, [
-      { role: 'user', message: { content: [{ type: 'text', text: 'hi' }] } },
-      {
-        role: 'user',
-        message: { content: [{ type: 'tool_result', content: 'output' }] },
-      },
-      { type: 'turn_ended', status: 'success' },
+    // A project folder may be called "subagents"; that makes no child session.
+    const path = writeJsonl(
+      `${temp.root}/projects/subagents/agent-transcripts/main/main.jsonl`,
+      [
+        {
+          role: 'user',
+          message: {
+            content: [
+              { type: 'text', text: 'same' },
+              { type: 'tool_result', content: 'same' },
+            ],
+          },
+        },
+        { role: 'user', content: [{ type: 'tool_result', content: 'output' }] },
+        { type: 'turn_ended', status: 'success' },
+      ],
+    );
+    const { messages } = await parseTranscript({ runtime: 'cursor', path });
+    expect(messages.map(({ at }) => at)).toEqual([null, null, null]);
+    expect(messages.map(({ author }) => author?.kind)).toEqual([
+      'unmarked',
+      undefined,
+      undefined,
     ]);
-    const page = await parseTranscript({ runtime: 'cursor', path });
-    expect(page.messages[0]).toMatchObject({
-      at: null,
-      author: { kind: 'unmarked' },
-    });
-    expect(page.messages[1]).toMatchObject({ text: 'output' });
-    expect(page.messages[1].author).toBeUndefined();
   });
 });

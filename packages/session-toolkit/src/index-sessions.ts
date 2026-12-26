@@ -206,6 +206,40 @@ function recordFolder(runtime: Provider, record: JsonObject): string | null {
 }
 
 /**
+ * What a transcript says about its own session. `own` takes each record in
+ * order and returns false for history copied from a parent.
+ */
+function sessionFacts(file: SessionFile) {
+  const { runtime } = file;
+  const facts = {
+    cwd: null as string | null,
+    parent: file.parentSessionId,
+    forkedFrom: null as string | null,
+    child: isChildTranscript(runtime, file.path),
+  };
+  let header = false;
+  let inherited: Pick<SessionFile, 'subagentHistoryStartOrdinal'> = file;
+  const own = (record: JsonObject): boolean => {
+    // Only the first header is the session's own; copied parents can follow it.
+    if (runtime === 'codex' && record.type === 'session_meta' && !header) {
+      header = true;
+      facts.child = isChildTranscript(runtime, file.path, record);
+      const meta = extractMetaFromRecords(runtime, [record], file.path);
+      if (meta) {
+        facts.parent = meta.parentSessionId ?? facts.parent;
+        facts.forkedFrom = meta.forkedFromSessionId ?? null;
+        inherited = {
+          subagentHistoryStartOrdinal: meta.subagentHistoryStartOrdinal,
+        };
+      }
+    } else if (isInheritedRecord(inherited, record)) return false;
+    facts.cwd ??= recordFolder(runtime, record);
+    return true;
+  };
+  return { facts, own };
+}
+
+/**
  * Strict folder test on the first folder the transcript itself records. Store
  * folder names are not used for Claude Code: they are lossy, and a session can
  * be stored under another one. Cursor records nothing better.
@@ -213,53 +247,45 @@ function recordFolder(runtime: Provider, record: JsonObject): string | null {
 async function folderScope(
   file: SessionFile,
   folders: readonly string[],
+  deadline: number | null,
 ): Promise<Scope> {
-  const { runtime } = file;
   if (folders.length === 0) return 'in';
-  if (runtime === 'cursor')
+  if (file.runtime === 'cursor')
     return folders.some((folder) =>
       cursorSlugMatchesCwd(file.projectSlug ?? '', folder),
     )
       ? 'in'
       : 'out';
-  let cwd: string | null = null;
-  let seen = 0;
-  await readLines(file.path, { maxLineBytes: MAX_RECORD_BYTES }, (event) => {
-    if (event.kind === 'oversize') seen += event.bytes;
-    else {
-      seen += event.text.length;
-      const record = parseJsonObject(event.text);
-      if (record) cwd = recordFolder(runtime, record);
-    }
-    return cwd === null && seen < MAX_FOLDER_BYTES;
-  });
+  const { facts, own } = sessionFacts(file);
+  const read = await readLines(
+    file.path,
+    { maxLineBytes: MAX_FOLDER_BYTES, maxBytes: MAX_FOLDER_BYTES, deadline },
+    (event) => {
+      const record = event.kind === 'line' ? parseJsonObject(event.text) : null;
+      if (record) own(record);
+      return facts.cwd === null;
+    },
+  );
+  if (read.timedOut) return 'out';
+  const { cwd } = facts;
   if (cwd === null) return 'unresolved';
   return cwdMatchesHint(cwd, folders) ? 'in' : 'out';
 }
 
 /**
- * One file per session. A session can exist twice, for example live and
- * archived; the newest copy counts, and a different older one is reported.
+ * Copies of one session, newest first. A session can exist twice, for example
+ * live and archived; the newest counts.
  */
-function withoutCopies(files: readonly SessionFile[]): {
-  files: SessionFile[];
-  conflicts: Set<SessionFile>;
-} {
-  const conflicts = new Set<SessionFile>();
+function copiesOf(files: readonly SessionFile[]): SessionFile[][] {
   const groups = new Map<string, SessionFile[]>();
   for (const file of files) {
     // Child IDs are only unique within their parent.
     const key = JSON.stringify([file.sessionId, file.parentSessionId]);
     groups.set(key, [...(groups.get(key) ?? []), file]);
   }
-  const newest = [...groups.values()].map((copies) => {
-    const [first, ...rest] = copies.toSorted(
-      (a, b) => b.mtimeMs - a.mtimeMs || b.size - a.size,
-    );
-    if (rest.some(({ size }) => size !== first.size)) conflicts.add(first);
-    return first;
-  });
-  return { files: newest, conflicts };
+  return [...groups.values()].map((copies) =>
+    copies.toSorted((a, b) => b.mtimeMs - a.mtimeMs || b.size - a.size),
+  );
 }
 
 /** Records that ask the user a question, keyed by the ID an answer cites. */
@@ -321,31 +347,11 @@ async function scanFile(
   let matches = 0;
   let contextOnly = 0;
   let timedInWindow = false;
-  let cwd: string | null = null;
-  let parent = file.parentSessionId;
-  let forkedFrom: string | null = null;
-  let child = isChildTranscript(runtime, file.path);
-  let header = false;
-  let inherited: Pick<SessionFile, 'subagentHistoryStartOrdinal'> = file;
+  const { facts, own } = sessionFacts(file);
   const questions = new Map<string, JsonObject>();
 
   const visit = (record: JsonObject): void => {
-    // Only the first header is the session's own; copied parents can follow it.
-    if (record.type === 'session_meta' && runtime === 'codex' && !header) {
-      header = true;
-      const meta = extractMetaFromRecords(runtime, [record], file.path);
-      child = isChildTranscript(runtime, file.path, record);
-      if (meta) {
-        parent = meta.parentSessionId ?? parent;
-        forkedFrom = meta.forkedFromSessionId ?? null;
-        inherited = {
-          subagentHistoryStartOrdinal: meta.subagentHistoryStartOrdinal,
-        };
-      }
-    }
-    if (isInheritedRecord(inherited, record)) return;
-    cwd ??= recordFolder(runtime, record);
-
+    if (!own(record)) return;
     const at = recordTime(record);
     const ms = at === null ? null : Date.parse(at);
     extend(session, ms);
@@ -360,7 +366,7 @@ async function scanFile(
       record.type === 'queue-operation'
         ? []
         : userEntries(record, runtime, questions);
-    const labels = recordAuthors(runtime, entries, record, child);
+    const labels = recordAuthors(runtime, entries, record, facts.child);
     // One record is one message; injected blocks can sit beside the real text.
     const label =
       labels.find((author) => author && author.kind !== 'automatic') ??
@@ -388,7 +394,13 @@ async function scanFile(
     if (real) {
       matches++;
       extend(matched, ms);
-    } else if (entries.some(({ text }) => hit(text))) contextOnly++;
+    } else if (
+      entries.some(
+        ({ text }, position) =>
+          labels[position]?.kind === 'automatic' && hit(text),
+      )
+    )
+      contextOnly++;
   };
 
   const read = await readLines(
@@ -418,6 +430,7 @@ async function scanFile(
     ? (since === null || session.last! >= since) &&
       (until === null || session.first! < until)
     : timedInWindow;
+  const { cwd, parent, forkedFrom } = facts;
   const slug = runtime === 'cursor' ? (file.projectSlug ?? null) : null;
   return {
     selected: active && (matcher === null || matches > 0),
@@ -490,12 +503,24 @@ function answerTexts(
   const classify = state.adapter.fileClassifier?.();
   if (!classify) return [];
   const asked = askedIn(record, questions);
+  if (asked.length === 0) return [];
   for (const question of asked) classify(question, false);
-  return asked.length
-    ? classify(record, false).flatMap(({ role, text }) =>
-        role === 'user' ? [text] : [],
-      )
-    : [];
+  // Leave out text that sits beside the answer in the same record.
+  const message = record.message as JsonObject | undefined;
+  const answer = message
+    ? {
+        ...record,
+        message: {
+          ...message,
+          content: contentBlocks(record).filter(
+            ({ type }) => type === 'tool_result',
+          ),
+        },
+      }
+    : record;
+  return classify(answer, false).flatMap(({ role, text }) =>
+    role === 'user' ? [text] : [],
+  );
 }
 
 /** List every session in scope with its times, authors and match counts. */
@@ -538,20 +563,27 @@ async function run(input: IndexOptions): Promise<IndexResult> {
   const recent = (file: SessionFile) =>
     options.since === null || file.mtimeMs >= options.since;
   for (const state of states) {
-    const { files, conflicts } = withoutCopies(state.files);
-    for (const file of files) {
+    const scopeOf = (file: SessionFile) =>
+      folderScope(file, options.cwdHints, deadline).catch((): Scope => {
+        reasons.add('unreadable-file');
+        return 'out';
+      });
+    for (const file of state.files)
+      known.add(`${file.runtime}:${file.sessionId}`);
+    for (const [file, ...older] of copiesOf(state.files)) {
       const id = `${file.runtime}:${file.sessionId}`;
-      known.add(id);
       if (!recent(file) || (wanted.length && !wanted.includes(id))) continue;
       if (expired()) break;
-      const scope = await folderScope(file, options.cwdHints).catch(() => {
-        reasons.add('unreadable-file');
-        return 'out' as const;
-      });
+      const scope = await scopeOf(file);
       if (scope === 'unresolved') unresolvedCwd++;
-      if (scope !== 'in') continue;
-      candidates.push({ file, state });
-      if (conflicts.has(file)) reasons.add('conflicting-copies');
+      if (scope === 'in') candidates.push({ file, state });
+      // A different older copy matters when either one is in scope.
+      for (const copy of older)
+        if (
+          copy.size !== file.size &&
+          (scope === 'in' || (await scopeOf(copy)) === 'in')
+        )
+          reasons.add('conflicting-copies');
     }
   }
   const notFound = wanted.filter((id) => !known.has(id));

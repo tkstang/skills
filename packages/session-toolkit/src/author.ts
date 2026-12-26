@@ -70,6 +70,17 @@ function nativeOrigin(record: JsonObject): string | null {
 
 const SLASH_COMMAND = /^<command-(?:message|name|args)>/u;
 
+/** ID of the rule that recognizes injected text, if any. */
+function injectedBy(text: string, runtime: Runtime): string | undefined {
+  // A slash command is something the sender invoked, not injected context.
+  if (SLASH_COMMAND.test(text)) return undefined;
+  return (
+    HIDDEN_PAYLOAD_MATCHERS.find((matcher) =>
+      matcher.test(text, 'user', runtime),
+    ) ?? AUTOMATIC_OPENINGS.find(({ pattern }) => pattern.test(text))
+  )?.id;
+}
+
 function entryAuthor(
   runtime: Runtime,
   entry: DigestEntry,
@@ -102,17 +113,8 @@ function entryAuthor(
     if (record.isMeta === true)
       return { kind: 'automatic', basis: 'claude-meta' };
   }
-  // A slash command is something the sender invoked, not injected context.
-  if (!SLASH_COMMAND.test(text)) {
-    const hidden = HIDDEN_PAYLOAD_MATCHERS.find((matcher) =>
-      matcher.test(text, 'user', runtime),
-    );
-    if (hidden) return { kind: 'automatic', basis: hidden.id };
-    const opening = AUTOMATIC_OPENINGS.find(({ pattern }) =>
-      pattern.test(text),
-    );
-    if (opening) return { kind: 'automatic', basis: opening.id };
-  }
+  const injected = injectedBy(text, runtime);
+  if (injected) return { kind: 'automatic', basis: injected };
   if (child || (claude && record.isSidechain === true))
     return { kind: 'agent', basis: 'child-session' };
   if (claude && nativeOrigin(record) === 'human')
@@ -120,14 +122,40 @@ function entryAuthor(
   return { kind: 'unmarked', basis: 'none' };
 }
 
-/** Text of a Cursor frame's tool results, which it projects as messages. */
-function cursorToolResults(record: JsonObject): Set<unknown> {
-  const content = (record.message as JsonObject | undefined)?.content;
-  return new Set(
-    Array.isArray(content)
-      ? content.flatMap((block: JsonObject | null) =>
-          block?.type === 'tool_result' ? [block.text ?? block.content] : [],
-        )
+const isObject = (value: unknown): value is JsonObject =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Content blocks of a raw record's message. */
+function blocksOf(record: JsonObject): JsonObject[] {
+  const holder = [record.message, record.payload].find(isObject) ?? record;
+  const { content } = holder;
+  if (typeof content === 'string') return [{ type: 'text', text: content }];
+  return Array.isArray(content) ? content.filter(isObject) : [];
+}
+
+/** An agent marker that opens the raw message, whatever a projection drops. */
+function openingAgent(
+  runtime: Runtime,
+  record: JsonObject,
+): MessageAuthor | undefined {
+  for (const { type, text } of blocksOf(record)) {
+    if (typeof text !== 'string' || type === 'tool_result') continue;
+    const trimmed = text.trimStart();
+    const agent = AGENT_OPENINGS.find(({ pattern }) => pattern.test(trimmed));
+    if (agent) return { kind: 'agent', basis: agent.id };
+    if (!injectedBy(trimmed, runtime)) return undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Which message entries of a Cursor frame are tool results. Cursor projects
+ * them as messages, one entry per block with text, in order.
+ */
+function cursorToolResults(record: JsonObject): boolean[] {
+  return blocksOf(record).flatMap(({ type, text, content }) =>
+    type !== 'tool_use' && (text || (typeof content === 'string' && content))
+      ? [type === 'tool_result']
       : [],
   );
 }
@@ -144,15 +172,16 @@ export function recordAuthors(
   record: JsonObject,
   child: boolean,
 ): (MessageAuthor | undefined)[] {
-  const results = runtime === 'cursor' ? cursorToolResults(record) : null;
+  const results = runtime === 'cursor' ? cursorToolResults(record) : [];
+  let message = 0;
   const authors = entries.map((entry) =>
-    results?.has(entry.text)
+    entry.kind === 'message' && results[message++]
       ? undefined
       : entryAuthor(runtime, entry, record, child),
   );
   // One record is one message. A marker that opens it covers its later blocks.
-  const opening = authors.find((author) => author?.kind !== 'automatic');
-  return opening?.kind === 'agent'
+  const opening = openingAgent(runtime, record);
+  return opening
     ? authors.map((author) =>
         author?.kind === 'person' || author?.kind === 'unmarked'
           ? opening
@@ -170,8 +199,14 @@ export function isChildTranscript(
   path: string,
   header?: JsonObject,
 ): boolean {
-  if (runtime !== 'codex')
-    return /[/\\]subagents[/\\](?:.*[/\\])?[^/\\]+\.jsonl$/u.test(path);
+  if (runtime === 'claude-code')
+    return /[/\\]subagents[/\\](?:[^/\\]+[/\\])*agent-[^/\\]+\.jsonl$/u.test(
+      path,
+    );
+  if (runtime === 'cursor')
+    return /[/\\]agent-transcripts[/\\][^/\\]+[/\\]subagents[/\\][^/\\]+\.jsonl$/u.test(
+      path,
+    );
   if (header?.type !== 'session_meta') return false;
   return (
     isAgentSource((header.payload as JsonObject | undefined)?.source) ||
