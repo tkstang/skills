@@ -37,7 +37,7 @@ import {
   isInjectedUserText,
   unitsFromEntries,
 } from './search-classify.js';
-import { parseJsonObject, readLines } from './search-jsonl.js';
+import { noteUnreadable, parseJsonObject, readLines } from './search-jsonl.js';
 import type {
   AdapterContext,
   EnumerateContext,
@@ -101,18 +101,26 @@ function existsAs(target: string, kind: 'file' | 'dir'): boolean {
   }
 }
 
-async function listDir(dir: string): Promise<Dirent[]> {
+async function listDir(
+  dir: string,
+  degrade: (note: string) => void,
+): Promise<Dirent[]> {
   try {
     return await readdir(dir, { withFileTypes: true });
-  } catch {
+  } catch (error) {
+    noteUnreadable(error, degrade);
     return [];
   }
 }
 
-async function collectRollouts(dir: string, out: string[]): Promise<void> {
-  for (const entry of await listDir(dir)) {
+async function collectRollouts(
+  dir: string,
+  out: string[],
+  degrade: (note: string) => void,
+): Promise<void> {
+  for (const entry of await listDir(dir, degrade)) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) await collectRollouts(full, out);
+    if (entry.isDirectory()) await collectRollouts(full, out, degrade);
     else if (entry.isFile() && ROLLOUT_NAME.test(entry.name)) out.push(full);
   }
 }
@@ -750,9 +758,9 @@ export function createCodexAdapter(): CodexAdapter {
       if (!ctx.roots.exists) return [];
       const live: string[] = [];
       const archived: string[] = [];
-      await collectRollouts(ctx.roots.root, live);
+      await collectRollouts(ctx.roots.root, live, ctx.degrade);
       if (ctx.roots.paths.archived) {
-        await collectRollouts(ctx.roots.paths.archived, archived);
+        await collectRollouts(ctx.roots.paths.archived, archived, ctx.degrade);
       }
       const threads = await loadThreads(ctx);
       const threadByPath = new Map<string, CodexThread>();
@@ -772,7 +780,8 @@ export function createCodexAdapter(): CodexAdapter {
         let stats;
         try {
           stats = await stat(entry.file);
-        } catch {
+        } catch (error) {
+          noteUnreadable(error, ctx.degrade);
           continue;
         }
         if (!stats.isFile()) continue;

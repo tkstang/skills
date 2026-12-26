@@ -70,7 +70,7 @@ export interface SearchContext {
   onNote?: (note: string) => void;
 }
 
-interface RuntimeState {
+export interface RuntimeState {
   runtime: Runtime;
   adapter: SourceAdapter;
   roots: StoreRoots;
@@ -90,7 +90,7 @@ function hasStore(roots: StoreRoots): boolean {
   );
 }
 
-function sourceStatus(state: RuntimeState): SourceStatus {
+export function sourceStatus(state: RuntimeState): SourceStatus {
   if (!hasStore(state.roots)) return 'absent';
   return state.notes.length > 0 ? 'degraded' : 'ok';
 }
@@ -100,7 +100,7 @@ function isoOrNull(ms: number | null): string | null {
 }
 
 /** Resolve roots, enumerate, and apply the time window for every runtime. */
-async function prepare(
+export async function prepare(
   options: SearchOptions,
   context: SearchContext,
   tools: ToolPaths,
@@ -124,7 +124,9 @@ async function prepare(
       options,
       tools,
       roots,
-      degrade: (note) => state.notes.push(note),
+      degrade: (note) => {
+        if (!state.notes.includes(note)) state.notes.push(note);
+      },
       deadline,
     });
     state.windowFiles = state.files.filter((file) =>

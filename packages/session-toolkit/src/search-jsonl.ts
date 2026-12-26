@@ -171,6 +171,19 @@ export async function readLines(
   return { bytesRead, stopped, timedOut };
 }
 
+/**
+ * Report a store folder or file that exists but cannot be read. A missing one
+ * is normal: sessions are deleted and optional folders never created.
+ */
+export function noteUnreadable(
+  error: unknown,
+  degrade: (note: string) => void,
+): void {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (code === 'ENOENT' || code === 'ENOTDIR') return;
+  degrade('some session folders or files could not be read');
+}
+
 /** Parse one JSONL line into a plain object, or `null` when it is not one. */
 export function parseJsonObject(text: string): Record<string, unknown> | null {
   try {

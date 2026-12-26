@@ -132,22 +132,23 @@ the same inventory; IDs that are not there are listed in `coverage.notFound`. It
     unresolvedCwd: number,
     sources: [{ runtime, root, status, files, note? }],
   },
-  totals: { sessions, subagents, bytes, byRuntime, authors },
+  totals: { sessions, subagents, contextOnlySessions, bytes, byRuntime, authors },
   sessions: [{
     session, parentSession, forkedFrom, archived,
     cwd, cwdBasis: 'recorded' | 'slug' | null,
     title, transcriptPath, bytes,
     firstAt, lastAt, timeBasis: 'records' | 'file',
     authors: { person, agent, automatic, answer, unmarked },
-    matches: { records, firstAt, lastAt } | null,
+    matches: { records, contextOnly, firstAt, lastAt } | null,
   }],
 }
 ```
 
-**Time.** Candidate files are those whose activity overlaps the window. Inside a file, only
+**Time.** Candidate files are those changed since `--since`. A creation time never rules a file out,
+because it can be later than the contents after a restore. Inside a file, only
 records in the window count toward `matches` and `authors`; `--until` is exclusive. A session
-with no counted record in the window is left out. Records without a time count, because
-leaving them out would hide them. `firstAt` and `lastAt` describe the whole session. For
+with no timed record in the window is left out. In a session that qualifies, messages without
+a time count, because leaving them out would hide them. `firstAt` and `lastAt` describe the whole session. For
 Cursor they come from the file and `timeBasis` is `file`.
 
 **Folder.** `cwd` is the first folder the transcript records. Claude Code and Codex sessions
@@ -156,9 +157,13 @@ makes coverage incomplete. Cursor records only a slug that cannot tell `app/tool
 `app-tools`, so those rows say `cwdBasis: 'slug'`.
 
 **Counting.** `matches.records` counts each physical record once, however many patterns or
-text blocks match, with no cap. A provider can record one tool result twice, so it is a
+text blocks match, with no cap. A record that matches only in injected text, such as the
+list of installed skills, counts as `contextOnly` and does not qualify a session; the first
+build matched 533 sessions in a week that way. `totals.contextOnlySessions` says how many
+were left out. A provider can record one tool result twice, so it is a
 count of records, not of events. `authors` counts delivered user messages: a queued
-prompt counts when delivered, not when queued. Codex history copied from a parent is
+prompt counts when delivered, not when queued, and injected blocks beside a real message do
+not count twice. Codex history copied from a parent is
 skipped where the provider records the boundary; `forkedFrom` flags the forks where it
 does not.
 
@@ -208,6 +213,7 @@ Fixtures are invented. Each protects one of these:
 - matches outside the window do not qualify a session that is active inside it;
 - a child row names its direct parent, and copied history is not counted;
 - a queued and then delivered prompt counts once;
+- a match only in injected text does not qualify a session, and is reported;
 - an MCP tool name is found with `--include-tools` and not without it;
 - an unreadable folder, a malformed record, a deadline and an unknown ID each make
   coverage incomplete;
