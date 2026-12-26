@@ -6,8 +6,8 @@
 
 - `session-evidence-search` 1.0.0, standalone and as `evidence-search` in `session` 0.9.6,
   answers a question from many past sessions with checked evidence. It indexes the
-  sessions, asks what counts as evidence before anything is read, reads with parallel
-  read-only agents, checks the strongest cases and failures, and reports what it
+  sessions, asks what counts as evidence before any reader starts, reads with parallel
+  read-only agents, checks every case it uses, and reports what it
   could not establish. It requires `seshtk` 0.3.0.
 
 - `@tkstang/session-toolkit` 0.3.0 adds `seshtk index`, which lists every matching

@@ -41,15 +41,20 @@ npm install --global @tkstang/session-toolkit@0.3.0
 
 This step is cheap, and it lets your questions in step 2 use real numbers.
 
-1. Create a run folder outside every repository, readable only by the user:
-   `mkdir -p -m 700 ~/.local/share/session-evidence/<date>-<topic>`. Use another
-   private place if the user has one.
+1. Create a new run folder outside every repository, readable only by the user. Use another
+   private place if the user has one:
+
+   ```sh
+   mkdir -p ~/.local/share/session-evidence
+   mktemp -d ~/.local/share/session-evidence/<date>-<topic>-XXXXXX
+   ```
+
 2. Look for a record that already lists the sessions, such as a project log or a
    tracker. Pass its IDs with `--session`. That beats guessing search words.
 3. Otherwise index by words, folder or dates:
 
    ```sh
-   seshtk index -p '<distinctive words>' --since <date> --out <run folder>/sessions.json --json
+   seshtk index -p '<distinctive words>' --since <date> --out <run folder>/sessions-1.json --json
    ```
 
    Add `--include-tools` when the evidence is a tool or command being used. If the
@@ -92,18 +97,22 @@ Always ask before sending sessions to a provider the user has not named for this
 other than the one running this conversation: reading a session sends its contents
 there. If the named model is not available, ask. Do not swap it.
 
-Index again when an answer changes the scope or needs tool evidence.
+When an answer changes the scope or needs tool evidence, index again into a new file, such as
+`sessions-2.json`, and use only that one from then on. Take out every session the user put off
+limits before you assign any.
 
 ## Step 3: Prepare once for every reader
 
-Fill in the [brief template](assets/brief-template.md) and save it in the run folder.
-Every reader gets the same file, so a late change is one edit and one short message.
+Fill in the [brief template](assets/brief-template.md) with the name of the current index and
+the agreed dates, and save it in the run folder. Copy the [reading filter](assets/read.jq)
+there too. It needs `jq`; without it, give readers another local filter that does the same.
+Every reader gets the same brief, so a late change is one edit and one short message.
 
 Do shared work here, or each reader will repeat it:
 
 - **Versions.** If the subject has versions, list them with their dates.
-- **Threads.** If the host app groups sessions into threads, map each thread to its
-  transcripts once. Use the app's own thread tool, then the folder and times in the index.
+- **Threads.** If the question depends on app threads, or on who sent a message through one, map
+  each thread to its transcripts once. Use the app's own thread tool, then the folder and times in the index.
   One thread can have several transcripts from different tools. When several threads share
   a folder and their times overlap, write "unclear". Do not guess.
 - **Who writes here.** List any marker this user's tools put on messages sent by other
@@ -128,7 +137,8 @@ report that nobody else read them.
 
 Do this yourself. A reader's report is a claim.
 
-1. **Account for every session:** read in full, searched, partly read, failed or skipped.
+1. **Account for every session:** read in full, searched, partly read, failed or skipped. Only a
+   session read in full, with no reported problems, supports "it did not happen".
    Give no count before this adds up.
 2. **Merge by case ID.** Two readers reporting one case confirm where it is, not what it
    means.
@@ -140,13 +150,13 @@ Do this yourself. A reader's report is a claim.
      --max-records 1 --max-bytes <file size> --json
    ```
 
-   The path and size are in `sessions.json`; the full record is in
-   `data.records[0].record`. Read the records around it too. For a handover between sessions, check both sides.
+   The path and size are in the index; the full record is in `data.records[0].record`. Read the
+   messages around it too, through the reading filter so the agreed dates still hold. For a handover between sessions, check both sides.
 
 4. **Check who wrote each quote.** `author` is a label, not proof. Prefer the host's own
    record of the sender. Quote an `unmarked` message as the user's only when the
-   conversation around it supports that. Otherwise write "author unclear". An `answer` is a
-   choice, often in the agent's words.
+   conversation around it supports that. Otherwise write "author unclear". An `answer` is
+   often in the agent's words and can be a timer's default, so check the question.
 5. **Look for overstatement.** The usual fault is not an invented quote. It is a result
    credited to the wrong tool, or an "always" or "never" the record cannot carry.
 6. **Look for evidence against** each main finding.

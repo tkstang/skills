@@ -37,7 +37,7 @@ Use it for questions about a pattern over time:
    to transcripts when the question needs them.
 4. **Read.** Each session goes to one reader. One or two more may follow a single question
    across all groups. Every report starts with a short table of cases.
-5. **Check.** The lead agent opens the strongest cases, the worst failure and the source of
+5. **Check.** The lead agent opens every case it will use, the worst failure and the source of
    each headline number, checks who wrote each quote, and looks for evidence against
    the findings.
 6. **Confirm reasons.** If a case depends on why you did something, it asks you.
@@ -70,6 +70,8 @@ nobody can attribute says "author unclear".
 - It searches this computer only, unless you name another.
 - Reading a session sends its contents to the reader's model provider. The skill asks before
   using a provider you have not named, other than the one running your conversation.
+- Readers see only messages inside the dates you agreed. A local filter removes the rest first; it
+  uses `jq`. Cursor records no times, so its messages are marked untimed.
 - The index, brief and full reports stay in a private folder outside your repositories. The
   skill changes nothing else.
 

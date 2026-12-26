@@ -226,7 +226,8 @@ Fixtures are invented. Each protects one of these:
 
 Source: `src/skills/session-evidence-search/`. It ships as the standalone
 `session-evidence-search` and as `session:evidence-search` in the `session` plugin.
-It has instructions and two templates and no script. It requires `seshtk` with
+It has instructions, two templates and one `jq` filter that readers use to open transcripts.
+The filter removes messages outside the agreed dates before a model sees them. It requires `seshtk` with
 `index.v1` and `transcript.attribution.v1`; if either is missing it stops and gives
 the install command.
 
