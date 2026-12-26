@@ -27,7 +27,8 @@ returns all identity statuses and their evidence for callers to interpret.
 
 CLI `list` defaults to the invocation directory; library callers can omit `cwd`
 for global history. Candidates report whether directory evidence came from
-metadata or project layout. Discovery uses finite scan budgets and reports
+metadata or project layout, and `archived` for Codex sessions in its archive. Discovery
+reads the start of each transcript within finite budgets and reports
 omissions. Missing stores are empty; inaccessible or bounded scans report
 incomplete coverage.
 

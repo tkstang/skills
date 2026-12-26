@@ -33,7 +33,7 @@ Your prompt names your sessions. Look them up in the index, `<sessions-1.json>`:
 ## How to read
 
 Open the file directly, always through the filter in this folder. It removes messages outside
-the agreed dates before you see them. (`seshtk read --session` can miss sessions that exist.)
+the agreed dates before you see them.
 
 ```sh
 seshtk parse <transcriptPath> --runtime <runtime> --include-tool-calls --json |

@@ -5,6 +5,16 @@ plugin versions. These notes describe package content, not publication receipts.
 
 ## [Unreleased]
 
+## [0.3.1]
+
+- `list` and `read --session` find sessions in large histories. The byte budget counted
+  whole files although only the start of each is read, so a few large sessions could stop
+  discovery before it reached the rest. It now counts bytes read, up to 2 GiB for Claude
+  Code and Codex.
+- Discovery includes archived Codex sessions. Candidates gain `archived`.
+- A session whose recorded folder was deleted can be read by its ID, and no longer makes
+  `list` report incomplete coverage.
+
 ## [0.3.0]
 
 - Add `seshtk index` and `indexSessions()`: every matching session with its dates,

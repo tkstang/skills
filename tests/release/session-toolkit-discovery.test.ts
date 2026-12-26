@@ -308,4 +308,47 @@ describe('historical listing and exact identity remain separate', () => {
         }),
       ).rejects.toMatchObject({ code: 'E_USAGE' });
     }));
+  it('spends its byte budget on what it reads, not on file sizes', async () =>
+    fixture(async (home, cwd) => {
+      const ids = ['a', 'b', 'c'].map((n) => n.repeat(8) + ID.slice(8));
+      for (const id of ids)
+        await put(join(home, `.codex/sessions/rollout-${id}.jsonl`), [
+          { type: 'session_meta', payload: { id, cwd } },
+          { type: 'filler', text: 'x'.repeat(200_000) },
+        ]);
+      const listed = await listSessions({
+        homeDir: home,
+        runtime: 'codex',
+        budget: { maxAggregateBytes: 100_000, maxMetadataBytesPerEntry: 4096 },
+      });
+      expect(listed.candidates).toHaveLength(3);
+      expect(listed.coverage.reasons).not.toContain('codex:source-byte-budget');
+    }));
+  it('finds archived Codex sessions and sessions whose folder is gone', async () =>
+    fixture(async (home) => {
+      const file = `rollout-2026-10-29T10-00-00-${ID}.jsonl`;
+      const records = [
+        {
+          type: 'session_meta',
+          payload: { id: ID, cwd: join(home, 'deleted-worktree') },
+        },
+        {
+          type: 'response_item',
+          payload: { type: 'message', role: 'user', content: 'still here' },
+        },
+      ];
+      await put(join(home, '.codex/archived_sessions', file), records);
+      const options = { homeDir: home, session: `codex:${ID}` };
+      expect((await readTranscript(options)).messages[0].text).toBe(
+        'still here',
+      );
+      const { candidates, coverage } = await listSessions(options);
+      expect(candidates[0]).toMatchObject({ archived: true });
+      expect(coverage).toMatchObject({ complete: true, reasons: [] });
+      // The same session in both places is ambiguous, not a silent choice.
+      await put(join(home, '.codex/sessions/2026/10/29', file), records);
+      await expect(readTranscript(options)).rejects.toMatchObject({
+        code: 'E_AMBIGUOUS',
+      });
+    }));
 });

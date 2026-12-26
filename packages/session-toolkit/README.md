@@ -24,14 +24,14 @@ library.
 Requires **Node.js 22 or later**.
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.3.0
+npm install --global @tkstang/session-toolkit@0.3.1
 seshtk --version
 ```
 
 For a one-off command:
 
 ```sh
-npx --package=@tkstang/session-toolkit@0.3.0 -- seshtk --help
+npx --package=@tkstang/session-toolkit@0.3.1 -- seshtk --help
 ```
 
 ## Find, read, and export a session
@@ -102,7 +102,7 @@ export for a conversational document to review before sharing.
 ## Use the library
 
 ```sh
-npm install @tkstang/session-toolkit@0.3.0
+npm install @tkstang/session-toolkit@0.3.1
 ```
 
 ```js

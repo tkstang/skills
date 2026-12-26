@@ -42,6 +42,8 @@ export interface SessionCandidate {
   metadata: TranscriptMeta;
   mtime: number;
   size: number;
+  /** Codex keeps archived sessions in a separate folder. */
+  archived: boolean;
   cwdEvidence: 'metadata' | 'project-layout' | 'none';
   matchedTier: 'cwd' | 'global-recent';
   metadataIncomplete: boolean;
@@ -107,7 +109,7 @@ export async function listSessions(
     const maxSource = positive(
       options.budget?.maxAggregateBytes,
       'maxAggregateBytes',
-      cursor ? 64 * 1024 * 1024 : 512 * 1024 * 1024,
+      cursor ? 64 * 1024 * 1024 : 2 * 1024 * 1024 * 1024,
     )!;
     const maxMetadata = positive(
       options.budget?.maxMetadataBytesPerEntry,
@@ -126,14 +128,16 @@ export async function listSessions(
         'deadlineMs',
         cursor ? 2000 : 30_000,
       )!;
-    const root = resolve(
-      options.storeRoots?.[runtime] ??
-        join(
-          options.homeDir ?? homedir(),
-          runtime === 'claude-code' ? '.claude' : `.${runtime}`,
-          runtime === 'codex' ? 'sessions' : 'projects',
-        ),
+    const override = options.storeRoots?.[runtime];
+    const home = join(
+      options.homeDir ?? homedir(),
+      runtime === 'claude-code' ? '.claude' : `.${runtime}`,
     );
+    const roots = override
+      ? [resolve(override)]
+      : runtime === 'codex'
+        ? [resolve(home, 'sessions'), resolve(home, 'archived_sessions')]
+        : [resolve(home, 'projects')];
     let entries = 0,
       bytes = 0,
       retained = 0,
@@ -142,7 +146,11 @@ export async function listSessions(
       reasons.add(`${runtime}:${reason}`);
       stopped = true;
     };
-    async function walk(directory: string, depth: number): Promise<void> {
+    async function walk(
+      root: string,
+      directory: string,
+      depth: number,
+    ): Promise<void> {
       if (stopped) return;
       if (Date.now() >= deadline) {
         stop('deadline');
@@ -167,7 +175,7 @@ export async function listSessions(
             continue;
           }
           if (entry.isDirectory()) {
-            if (depth < 8) await walk(path, depth + 1);
+            if (depth < 8) await walk(root, path, depth + 1);
             else reasons.add(`${runtime}:depth-budget`);
             if (stopped) break;
             continue;
@@ -192,11 +200,11 @@ export async function listSessions(
             (until !== undefined && info.mtimeMs >= until)
           )
             continue;
-          if (bytes + info.size > maxSource) {
+          // Only the start of each file is read, so its full size costs nothing.
+          if (bytes >= maxSource) {
             stop('source-byte-budget');
             break;
           }
-          bytes += info.size;
           sourceBytes += info.size;
           let read;
           try {
@@ -211,6 +219,7 @@ export async function listSessions(
             reasons.add(`${runtime}:metadata-unavailable`);
             continue;
           }
+          bytes += read.bytesRead;
           metadataBytesRead += read.bytesRead;
           const meta = extractMetaFromRecords(runtime, read.records, path);
           if (!meta) {
@@ -240,8 +249,12 @@ export async function listSessions(
             try {
               recordedCwd = await realpath(recordedCwd);
               cwdEvidence = 'metadata';
-            } catch {
-              reasons.add(`${runtime}:cwd-unresolvable`);
+            } catch (error) {
+              // A deleted folder, such as an old worktree, hides nothing: the
+              // recorded path still stands.
+              const { code } = error as NodeJS.ErrnoException;
+              if (code !== 'ENOENT' && code !== 'ENOTDIR')
+                reasons.add(`${runtime}:cwd-unresolvable`);
             }
           }
           if (
@@ -268,6 +281,7 @@ export async function listSessions(
             metadata: { ...meta, recordedCwd },
             mtime: info.mtimeMs,
             size: info.size,
+            archived: root === roots[1],
             cwdEvidence,
             matchedTier:
               cwd !== undefined && recordedCwd === cwd
@@ -283,7 +297,7 @@ export async function listSessions(
           reasons.add(`${runtime}:scan-inaccessible`);
       }
     }
-    await walk(root, 0);
+    for (const root of roots) await walk(root, root, 0);
   }
   candidates.sort(
     (a, b) =>

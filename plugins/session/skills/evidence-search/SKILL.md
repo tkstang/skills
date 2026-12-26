@@ -8,7 +8,7 @@ disable-model-invocation: false
 user-invocable: true
 metadata:
   author: Thomas Stang
-  version: '1.0.0'
+  version: '1.0.1'
 ---
 
 # evidence-search
@@ -34,7 +34,7 @@ Continue only when `data.capabilities` includes `index.v1` and
 command. Do not install it without the user's yes:
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.3.0
+npm install --global @tkstang/session-toolkit@0.3.1
 ```
 
 ## Step 1: Index the sessions
