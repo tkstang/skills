@@ -58,7 +58,7 @@ line, byte offset, or decoded-object index for a provider source ordinal.
 
 ## Message times and authors
 
-Since Session Toolkit 0.3.0, each message from `read` and `parse` has `at`, the time of its
+Since Session Toolkit 0.3.0, each message in the JSON output of `read` and `parse` has `at`, the time of its
 source record. It is null for Cursor, which records none. User-side messages also have
 `author`, with a `kind` and the rule that decided it in `basis`:
 
@@ -69,6 +69,9 @@ source record. It is null for Cursor, which records none. User-side messages als
 | `automatic` | The runtime, a tool or the host app wrote it, such as a loaded skill, a summary or a notification.                  |
 | `answer`    | A recorded answer to the agent's question. The agent usually wrote the option, and some answers are timer defaults. |
 | `unmarked`  | Nothing says who wrote it. It may be a person.                                                                      |
+
+One message can have several text blocks. A marker that opens it covers the later blocks. If a
+marker appears further on, the other blocks are `unmarked`, never `person`.
 
 These labels sort messages; they do not prove who wrote them. Anyone can paste a marker
 at the start of a message, and a person can write into a subagent's session. Before you

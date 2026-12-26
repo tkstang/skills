@@ -9,10 +9,11 @@ plugin versions. These notes describe package content, not publication receipts.
 
 - Add `seshtk index` and `indexSessions()`: every matching session with its dates,
   folder, size, match count and likely message authors, plus an explicit account of
-  what could not be covered. `--out` writes a private file and returns totals only.
-- Messages from `read` and `parse` gain `at`, the time of the source record, and
-  `author`, a likely author for user-side messages. Messages from other agents,
-  loaded skills, notices and question answers no longer look like a person's text.
+  what could not be covered. `--out` writes the rows to a private file and returns a
+  summary with totals, coverage, host and store paths.
+- In JSON output, messages from `read` and `parse` gain `at`, the time of the source record, and
+  `author`, a likely author for user-side messages. It tells messages from other
+  agents, loaded skills, notices and question answers apart from a person's text.
   The `origin` field is unchanged.
 - `search` and `search estimate` report a source as degraded when a session folder
   exists but cannot be read. Before, it was skipped silently.

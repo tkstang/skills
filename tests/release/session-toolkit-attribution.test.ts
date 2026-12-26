@@ -145,10 +145,31 @@ describe('message authors', () => {
       'agent',
       'agent',
     ]);
-    expect(await kinds(['they sent this:', MARKER])).toEqual([
-      'person',
+    // Further on, the marker may be quoted: then nobody is named.
+    expect(await kinds(['they sent this:', MARKER, 'agree?'])).toEqual([
+      'unmarked',
       'agent',
+      'unmarked',
     ]);
+    const wake =
+      '<session_observer_wake automatic="true" schema_version="2" runtime="codex" lease_id="lease" peer="claude-code:peer" index_base="zero-based-jsonl-record-index" records="1-2">Review.</session_observer_wake>';
+    for (const before of ['', wake, '<command-name>/x</command-name>'])
+      expect((await kinds([before, MARKER, 'ship it'])).slice(-2)).toEqual([
+        'agent',
+        'agent',
+      ]);
+    const inContent = await claudeAuthors((env) => [
+      claudeUser(env, '', {
+        message: {
+          role: 'user',
+          content: [
+            { type: 'text', content: MARKER },
+            { type: 'text', text: 'ship it' },
+          ],
+        },
+      }),
+    ]);
+    expect(inContent.map(({ kind }) => kind)).toEqual(['agent', 'agent']);
     // The reader drops text with a command tag, but not who opened the message.
     const command = `${MARKER} <command-name>/x</command-name>`;
     expect(await kinds([command, 'ship it'])).toEqual(['agent']);
@@ -261,6 +282,31 @@ describe('message authors', () => {
   });
 });
 
+describe('copied history', () => {
+  it('does not call a parent’s own messages agent-written', async () => {
+    const id = '019a0000-0000-7000-8000-000000000205';
+    const path = writeCodexRollout(temp.home, {
+      id,
+      startedAtMs: Date.now(),
+      records: [
+        codexSessionMeta({
+          id,
+          sessionId: '019a0000-0000-7000-8000-000000000206',
+          cwd: '/work/app',
+          subagentHistoryStartOrdinal: 2,
+        }),
+        codexMessage('user', 'asked in the parent', 1),
+        codexMessage('user', 'asked of the child', 2),
+      ],
+    });
+    const page = await parseTranscript({ runtime: 'codex', path });
+    expect(page.messages.map(({ author }) => author?.kind)).toEqual([
+      'unmarked',
+      'agent',
+    ]);
+  });
+});
+
 describe('message times', () => {
   it('reports the source record time on forward and backward pages', async () => {
     const { path } = writeClaudeSession(temp.home, {
@@ -315,7 +361,13 @@ describe('message times', () => {
             ],
           },
         },
-        { role: 'user', content: [{ type: 'tool_result', content: 'output' }] },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: '', content: 'ignored' },
+            { type: 'tool_result', content: 'output' },
+          ],
+        },
         { type: 'turn_ended', status: 'success' },
       ],
     );

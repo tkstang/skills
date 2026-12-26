@@ -375,7 +375,7 @@ describe('what the index could not cover', () => {
     ]);
   });
 
-  it.skipIf(process.getuid?.() === 0)(
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'reports folders and files it may not read',
     async () => {
       const { path } = claude((env) => [claudeUser(env, 'needle')]);
@@ -423,6 +423,27 @@ describe('what the index could not cover', () => {
       unresolvedCwd: 1,
     });
   });
+
+  it('reports an older copy whose folder it cannot find', async () => {
+    const id = '019a0000-0000-7000-8000-000000000304';
+    const meta = codexSessionMeta({ id, cwd: '/work/new' });
+    const copy = (archived: boolean, records: unknown[], day: number) =>
+      writeCodexRollout(temp.home, {
+        id,
+        archived,
+        startedAtMs: Date.parse('2026-09-20T10:00:00Z'),
+        mtimeMs: Date.parse(`2026-09-${day}T10:00:00Z`),
+        records,
+      });
+    copy(false, [meta], 21);
+    copy(true, [{ ...meta, payload: { id } }], 20);
+    const { sessions, coverage } = await index({ cwd: ['/work/app'] });
+    expect(sessions).toEqual([]);
+    expect(coverage).toMatchObject({
+      reasons: ['unresolved-cwd'],
+      unresolvedCwd: 1,
+    });
+  });
 });
 
 describe('seshtk index', () => {
@@ -450,7 +471,8 @@ describe('seshtk index', () => {
     const result = cli(['-p', 'needle', '--out', out]);
     expect(result.data).toMatchObject({ out, totals: { sessions: 1 } });
     expect(result.text).not.toContain('Rotate');
-    expect(statSync(out).mode & 0o777).toBe(0o600);
+    if (process.platform !== 'win32')
+      expect(statSync(out).mode & 0o777).toBe(0o600);
     const written = readFileSync(out, 'utf8');
     expect(written).toContain('Rotate');
     expect(written).not.toContain(secret);

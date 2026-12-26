@@ -133,7 +133,8 @@ unless that scan scope is already authorized.
 
 Use `index` when the answer depends on a whole set of sessions. Its `--cwd` is a
 filter and never widens. Titles, folders and paths are private: write the index with
-`--out` to a new file outside any repository, and work from the returned totals.
+`--out` to a new file outside any repository. The command returns totals and coverage;
+read only the session rows you need from the file.
 Report `coverage.reasons`, `notFound` and `totals.contextOnlySessions`; an incomplete
 index does not prove that a session is missing.
 
@@ -171,8 +172,9 @@ If you need that turn, reread the page containing its terminal event with
 larger record or byte bounds to include the whole turn. If that is impractical,
 inspect the relevant raw records across both pages and report any remaining gap.
 
-Messages carry `at` and, for user-side messages, `author` (capability
-`transcript.attribution.v1`). Only `person` rests on the runtime's own record of a
+In JSON output, messages carry `at` and, for user-side messages, `author`. A task that
+depends on who wrote a message or when needs `transcript.attribution.v1` (0.3.0); without
+it, give the update guidance. Ordinary reads work without it. Only `person` rests on the runtime's own record of a
 human. Other agents, skills and notices also arrive as `user` messages. Never quote
 an `unmarked` or `answer` message as the user's own words without support from the
 conversation around it.
