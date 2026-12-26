@@ -9,6 +9,8 @@ library.
 
 - **Find context you remember.** Search across local providers using content,
   repository hints, and time windows, then select a specific session.
+- **Review a whole set of sessions.** List every match with its dates, folder, size
+  and likely message authors, and see what could not be covered.
 - **Understand what happened.** Read conversations with optional tool calls and
   results, or inspect full recorded activity and usage where the provider stores it.
 - **Keep useful conversations.** Export Markdown for a handoff, review, or archive,
@@ -22,14 +24,14 @@ library.
 Requires **Node.js 22 or later**.
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.2.0
+npm install --global @tkstang/session-toolkit@0.3.0
 seshtk --version
 ```
 
 For a one-off command:
 
 ```sh
-npx --package=@tkstang/session-toolkit@0.2.0 -- seshtk --help
+npx --package=@tkstang/session-toolkit@0.3.0 -- seshtk --help
 ```
 
 ## Find, read, and export a session
@@ -69,6 +71,7 @@ can still contain secrets.
 | Command                      | Use it to                                                                   |
 | ---------------------------- | --------------------------------------------------------------------------- |
 | `search` / `search estimate` | Find historical sessions or estimate a scan's size.                         |
+| `index`                      | List every matching session with dates, folders and likely authors.         |
 | `list`                       | Browse historical sessions for a directory or time window.                  |
 | `self-identify`              | Establish the exact current session when the host provides enough evidence. |
 | `read`                       | Read a session by its provider-qualified native ID.                         |
@@ -99,7 +102,7 @@ export for a conversational document to review before sharing.
 ## Use the library
 
 ```sh
-npm install @tkstang/session-toolkit@0.2.0
+npm install @tkstang/session-toolkit@0.3.0
 ```
 
 ```js

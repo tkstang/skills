@@ -44,20 +44,20 @@ Explaining a command or showing an example requires no CLI installation and
 reads no session data. Executing a workflow requires:
 
 - Node.js **22 or later** on the host where the operation will run.
-- The external `@tkstang/session-toolkit` CLI. The verified baseline is **0.2.0**;
+- The external `@tkstang/session-toolkit` CLI. The verified baseline is **0.3.0**;
   another version must pass version, schema, provider, and capability checks.
 
 Installing the skill does not install this package. If the CLI is missing, the
 agent reports the prerequisite and offers the pinned installation command:
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.2.0
+npm install --global @tkstang/session-toolkit@0.3.0
 ```
 
 An explicitly selected one-off alternative is:
 
 ```sh
-npx --package=@tkstang/session-toolkit@0.2.0 -- seshtk capabilities --json
+npx --package=@tkstang/session-toolkit@0.3.0 -- seshtk capabilities --json
 ```
 
 Both installation and `npx` can download packages. The agent uses existing
@@ -85,6 +85,7 @@ the same host and executable during the session. Machine operations use
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | Identify this conversation           | Require authoritative `self-identify` evidence; historical recency cannot identify the current session.         |
 | Find a past session                  | Use `list` or `search` with the supplied directory/time hints; report search widening and competing candidates. |
+| Review a whole set of sessions       | Use `index` with an explicit scope and a private `--out` file; report its coverage.                             |
 | Read known data                      | Use `read` with a provider-qualified native ID, or `parse` with an explicit file and provider.                  |
 | Save a conversation                  | Use `export` with a new destination and inspect each written file's coverage.                                   |
 | Inspect full recorded tools or usage | Use sensitive `activity` capture; report provider support gaps.                                                 |

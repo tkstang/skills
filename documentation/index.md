@@ -39,6 +39,7 @@
     - [Session Toolkit](docs/user-guide/session-toolkit/index.md) — Find, read, search, and export local coding-agent sessions with the seshtk CLI or typed JavaScript APIs.
     - [CLI Reference](docs/user-guide/session-toolkit/cli.md) — Choose a seshtk command, inspect supported operations, and handle JSON output, errors, and update notices.
     - [Historical Search](docs/user-guide/session-toolkit/search.md) — Find local sessions by remembered text, control scan size, and understand widening, redaction, and incomplete results.
+    - [Session Index](docs/user-guide/session-toolkit/session-index.md) — List every matching session with its dates, folder, size, match count and likely message authors.
     - [Transcripts and Export](docs/user-guide/session-toolkit/transcripts.md) — Select a session, interpret source coordinates and read coverage, continue a page, and export Markdown safely.
     - [Sensitive Activity](docs/user-guide/session-toolkit/activity.md) — Capture recorded tools, usage, and raw session records while preserving privacy boundaries, source locations, and provider gaps.
     - [Library Reference](docs/user-guide/session-toolkit/library.md) — Use the public ESM APIs to discover, read, search, export, and inspect sessions with explicit stores and identity handling.

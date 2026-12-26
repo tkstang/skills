@@ -5,6 +5,18 @@ plugin versions. These notes describe package content, not publication receipts.
 
 ## [Unreleased]
 
+## [0.3.0]
+
+- Add `seshtk index` and `indexSessions()`: every matching session with its dates,
+  folder, size, match count and likely message authors, plus an explicit account of
+  what could not be covered. `--out` writes a private file and returns totals only.
+- Messages from `read` and `parse` gain `at`, the time of the source record, and
+  `author`, a likely author for user-side messages. Messages from other agents,
+  loaded skills, notices and question answers no longer look like a person's text.
+  The `origin` field is unchanged.
+- `search` and `search estimate` report a source as degraded when a session folder
+  or file exists but cannot be read. Before, it was skipped silently.
+
 ## [0.2.0]
 
 - Read the latest page with `seshtk read --from-end` or `seshtk parse --from-end`.

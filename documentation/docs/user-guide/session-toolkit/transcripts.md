@@ -56,6 +56,27 @@ conversation messages. Coordinates describe different aspects of that source:
 Diagnostics retain their own source locations. Do not substitute a physical
 line, byte offset, or decoded-object index for a provider source ordinal.
 
+## Message times and authors
+
+Since Session Toolkit 0.3.0, each message from `read` and `parse` has `at`, the time of its
+source record. It is null for Cursor, which records none. User-side messages also have
+`author`, with a `kind` and the rule that decided it in `basis`:
+
+| Kind        | Meaning                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| `person`    | The runtime's own record says a human sent it. Only Claude Code records this, and not in every host.                |
+| `agent`     | Another agent sent it: a known marker opens the text, or the session or record belongs to a subagent.               |
+| `automatic` | The runtime, a tool or the host app wrote it, such as a loaded skill, a summary or a notification.                  |
+| `answer`    | A recorded answer to the agent's question. The agent usually wrote the option, and some answers are timer defaults. |
+| `unmarked`  | Nothing says who wrote it. It may be a person.                                                                      |
+
+These labels sort messages; they do not prove who wrote them. Anyone can paste a marker
+at the start of a message, and a person can write into a subagent's session. Before you
+quote an `unmarked` message as someone's words, check the conversation around it.
+
+The older `origin` field keeps its meaning. It can say `human` for a question answer, so
+do not use it to attribute wording.
+
 ## Bounds and continuation
 
 A read consumes at most 4,000,000 source bytes by default. Positive

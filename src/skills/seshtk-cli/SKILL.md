@@ -3,9 +3,9 @@ name: seshtk-cli
 description: Use when the user asks to use or understand seshtk, the Session Toolkit CLI, for local coding-agent session identity, discovery, search, transcript reads, Markdown export, activity capture, or Codex evidence. Also use for CLI capability checks and troubleshooting. Keep explanation-only questions independent of CLI availability.
 metadata:
   author: Thomas Stang
-  version: '1.1.1'
+  version: '1.2.0'
 license: MIT
-compatibility: Instruction-only skill; executing workflows requires Node.js 22+ and the external @tkstang/session-toolkit CLI. Verified baseline 0.2.0.
+compatibility: Instruction-only skill; executing workflows requires Node.js 22+ and the external @tkstang/session-toolkit CLI. Verified baseline 0.3.0.
 disable-model-invocation: false
 user-invocable: true
 ---
@@ -47,13 +47,13 @@ and point to [Node.js installation](https://nodejs.org/en/download). If `seshtk`
 is missing, provide the selected baseline installation command:
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.2.0
+npm install --global @tkstang/session-toolkit@0.3.0
 ```
 
 An explicit alternative is:
 
 ```sh
-npx --package=@tkstang/session-toolkit@0.2.0 -- seshtk capabilities --json
+npx --package=@tkstang/session-toolkit@0.3.0 -- seshtk capabilities --json
 ```
 
 Installation and `npx` may download packages. Do not install, upgrade, or fetch a
@@ -75,7 +75,7 @@ The version command returns `data.version`. Capabilities returns
 `data.package` (`@tkstang/session-toolkit`), `data.version`,
 `data.schema_version` (`1`), `data.node`, `data.capabilities` (an array of
 versioned IDs), and `data.providers`. Require the operation's capability below
-and the selected provider where applicable. Version 0.2.0 is the verified
+and the selected provider where applicable. Version 0.3.0 is the verified
 baseline; accept another version only after checking this contract and the
 required capabilities. Missing/incompatible prerequisites block the dependent
 operation. Give the [package's install/update guidance](https://github.com/tkstang/skills/tree/main/packages/session-toolkit#readme)
@@ -95,6 +95,7 @@ provides details without scanning transcripts.
 | Establish this conversation's exact identity       | `self-identify`   | `identity.current.v1`          |
 | Enumerate historical candidates                    | `list`            | `sessions.list.v1`             |
 | Find a past session from remembered content        | `search`          | `search.v1`                    |
+| List every matching session, not the likeliest few | `index`           | `index.v1`                     |
 | Estimate a historical search's candidate bytes     | `search estimate` | `search.estimate.v1`           |
 | Read one qualified session                         | `read`            | `transcript.read.v1`           |
 | Parse a known JSONL file with an explicit provider | `parse`           | `transcript.parse.v1`          |
@@ -130,6 +131,12 @@ and result-limit options. If `E_SCAN_CONFIRMATION` requires a larger scan, show
 the returned estimate and obtain authorization before `--allow-large-scan`,
 unless that scan scope is already authorized.
 
+Use `index` when the answer depends on a whole set of sessions. Its `--cwd` is a
+filter and never widens. Titles, folders and paths are private: write the index with
+`--out` to a new file outside any repository, and work from the returned totals.
+Report `coverage.reasons`, `notFound` and `totals.contextOnlySessions`; an incomplete
+index does not prove that a session is missing.
+
 ### Read and inspect
 
 Use `read --session` for a selected native identity. Use `parse <path> --runtime`
@@ -163,6 +170,12 @@ Cursor pages that start mid-turn miss messages buffered on the earlier page.
 If you need that turn, reread the page containing its terminal event with
 larger record or byte bounds to include the whole turn. If that is impractical,
 inspect the relevant raw records across both pages and report any remaining gap.
+
+Messages carry `at` and, for user-side messages, `author` (capability
+`transcript.attribution.v1`). Only `person` rests on the runtime's own record of a
+human. Other agents, skills and notices also arrive as `user` messages. Never quote
+an `unmarked` or `answer` message as the user's own words without support from the
+conversation around it.
 
 Inspect coverage, diagnostics, and returned continuation fields before claiming
 completeness. Continue using returned cursors when needed; do not invent cursor
