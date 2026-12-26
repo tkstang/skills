@@ -23,7 +23,8 @@ export const DEFAULT_MAX_OVERSIZE_BYTES = 32 * 1024 * 1024;
 const CHUNK_BYTES = 256 * 1024;
 
 export type LineEvent =
-  | { kind: 'line'; text: string }
+  /** `open`: the file ends without a newline after this line. */
+  | { kind: 'line'; text: string; open?: true }
   | {
       kind: 'oversize';
       /** The full line when `keepOversize` accepted it, else `null`. */
@@ -102,12 +103,15 @@ export async function readLines(
   };
 
   /** Emit the buffered line; returns false when the caller stops. */
-  const finish = (): boolean => {
+  const finish = (unterminated = false): boolean => {
     if (lineBytes === 0) return true;
     let event: LineEvent | null;
     if (mode === 'normal') {
       const text = decode(parts.length === 1 ? parts[0] : Buffer.concat(parts));
-      event = text.trim() === '' ? null : { kind: 'line', text };
+      event =
+        text.trim() === ''
+          ? null
+          : { kind: 'line', text, ...(unterminated ? { open: true } : {}) };
     } else {
       event = {
         kind: 'oversize',
@@ -164,7 +168,7 @@ export async function readLines(
         }
       }
     }
-    if (!stopped && !timedOut && !finish()) stopped = true;
+    if (!stopped && !timedOut && !finish(true)) stopped = true;
   } finally {
     await handle.close().catch(() => {});
   }

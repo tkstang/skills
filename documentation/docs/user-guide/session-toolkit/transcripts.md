@@ -74,6 +74,10 @@ These labels sort messages; they do not prove who wrote them. Anyone can paste a
 at the start of a message, and a person can write into a subagent's session. Before you
 quote an `unmarked` message as someone's words, check the conversation around it.
 
+A page that leaves out the start of a Codex transcript cannot show that the session
+belongs to a subagent, so its prompts are `unmarked` there. The
+[session index](session-index.md) names the parent in `parentSession`.
+
 The older `origin` field keeps its meaning. It can say `human` for a question answer, so
 do not use it to attribute wording.
 
