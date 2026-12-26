@@ -125,7 +125,7 @@ or permissions.
 Align, Debrief, Sitrep, Next Steps, Explain Options, Must We, Catch Up, and Keep It Moving are
 instruction-only and have no runtime or package dependencies. The `seshtk-cli`
 member requires Node.js 22+ and the external `@tkstang/session-toolkit` package
-for execution (verified baseline 0.2.0). Installing the plugin does not install
+for execution (verified baseline 0.3.0). Installing the plugin does not install
 that CLI; explanations need no CLI installation, and the skill does not
 automatically download it. Catch Up optionally uses the same CLI to page back
 through a session's transcript when the history it needs has dropped out of

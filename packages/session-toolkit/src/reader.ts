@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { open, realpath } from 'node:fs/promises';
 
+import { isChildTranscript, recordAuthors, recordTime } from './author.js';
+import type { MessageAuthor } from './author.js';
 import { ToolkitError, positive, provider } from './domain.js';
 import type { Provider } from './domain.js';
 import { summarizePage } from './page-summary.js';
@@ -14,6 +16,7 @@ import type {
   JsonObject,
   TranscriptMeta,
 } from './provider-runtime.js';
+import { isInheritedRecord } from './search-codex.js';
 
 export interface ReadOptions {
   runtime: Provider;
@@ -50,6 +53,14 @@ export interface ReadDiagnostic {
   byteStart: number;
   byteEnd: number;
 }
+export interface TranscriptMessage extends DigestEntry {
+  sourceOrdinal: number;
+  physicalLine: number;
+  /** ISO time of the source record; null when the runtime records none. */
+  at: string | null;
+  /** Likely author of a user-role message. A label, not proof of identity. */
+  author?: MessageAuthor;
+}
 export interface TranscriptPage {
   activity?: PageActivitySummary;
   runtime: Provider;
@@ -63,7 +74,7 @@ export interface TranscriptPage {
   generation: string;
   metadata: TranscriptMeta | null;
   records: SourceRecord[];
-  messages: (DigestEntry & { sourceOrdinal: number; physicalLine: number })[];
+  messages: TranscriptMessage[];
   diagnostics: ReadDiagnostic[];
   nextOffset: number;
   nextCursor: string | null;
@@ -260,6 +271,30 @@ function messageBoundary(
   // A single first contributing record may exceed the requested message limit.
   const excludeCrossing = count(end) > limit && count(end - 1) > 0;
   return { length: excludeCrossing ? end - 1 : end, excludeCrossing };
+}
+/** Label entries together with the others from the same source record. */
+function entryAuthors(
+  runtime: Provider,
+  entries: DigestEntry[],
+  records: SourceRecord[],
+  child: (record: JsonObject) => boolean,
+): Map<DigestEntry, MessageAuthor> {
+  const bySource = new Map<number, DigestEntry[]>();
+  for (const entry of entries) {
+    const index = entry.sourceRecordIndex ?? entry.recordIndex;
+    const group = bySource.get(index);
+    if (group) group.push(entry);
+    else bySource.set(index, [entry]);
+  }
+  const authors = new Map<DigestEntry, MessageAuthor>();
+  for (const [index, group] of bySource) {
+    const { record } = records[index];
+    const labels = recordAuthors(runtime, group, record, child(record));
+    labels.forEach((author, position) => {
+      if (author) authors.set(group[position], author);
+    });
+  }
+  return authors;
 }
 /** A stateless source-byte-bounded page. No discovery, state writes or digest slicing. */
 export async function parseTranscript(
@@ -518,12 +553,30 @@ export async function parseTranscript(
           );
       }
     }
-    const messages: TranscriptPage['messages'] = normalizeEntries(
+    // Only a page that starts at byte 0 can show a Codex session's own header.
+    const header =
+      pageStart === 0 && from === 0 ? records[0]?.record : undefined;
+    const child = isChildTranscript(runtime, path, header);
+    const own = header
+      ? extractMetaFromRecords(runtime, [header], path)
+      : undefined;
+    const entries = normalizeEntries(
       runtime,
       records.map((row) => row.record),
       options,
-    ).map((message) => {
+    );
+    // History copied from a parent says nothing about who wrote it.
+    const authors = entryAuthors(
+      runtime,
+      entries,
+      records,
+      (record) => child && !isInheritedRecord(own ?? {}, record),
+    );
+    const messages: TranscriptPage['messages'] = entries.map((message) => {
       const source = records[message.recordIndex];
+      const origin =
+        records[message.sourceRecordIndex ?? message.recordIndex].record;
+      const author = authors.get(message);
       return {
         ...message,
         recordIndex: source.recordIndex,
@@ -534,6 +587,8 @@ export async function parseTranscript(
             }),
         sourceOrdinal: source.sourceOrdinal,
         physicalLine: source.physicalLine,
+        at: recordTime(origin),
+        ...(author ? { author } : {}),
       };
     });
     if (p.byte < before.size && reasons.length === 0)

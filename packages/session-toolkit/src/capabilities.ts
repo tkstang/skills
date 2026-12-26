@@ -10,10 +10,12 @@ export type CapabilityId =
   | 'transcript.read.v1'
   | 'transcript.parse.v1'
   | 'transcript.backward.v1'
+  | 'transcript.attribution.v1'
   | 'transcript.evidence.codex.v1'
   | 'export.markdown.v1'
   | 'search.v1'
   | 'search.estimate.v1'
+  | 'index.v1'
   | 'activity.v1';
 
 export interface Capabilities {
@@ -41,10 +43,12 @@ export function getCapabilities(): Capabilities {
       'transcript.read.v1',
       'transcript.parse.v1',
       'transcript.backward.v1',
+      'transcript.attribution.v1',
       'transcript.evidence.codex.v1',
       'export.markdown.v1',
       'search.v1',
       'search.estimate.v1',
+      'index.v1',
       'activity.v1',
     ],
     providers: ['claude-code', 'codex', 'cursor'],

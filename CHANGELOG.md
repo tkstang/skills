@@ -4,6 +4,14 @@
 
 ### Added
 
+- `@tkstang/session-toolkit` 0.3.0 adds `seshtk index`, which lists every matching
+  session with dates, folder, size, match count and likely message authors, and
+  reports what it could not cover. In JSON output, messages from `read` and `parse` gain a
+  time and a likely author, so text from other agents, skills and notices can be told
+  apart from the user's. `search` now reports unreadable session folders instead of skipping them
+  silently. `seshtk-cli` 1.2.0, standalone and in `session` 0.9.5, covers the new
+  command and labels and moves its verified baseline to 0.3.0.
+
 - `author-skill` 1.4.0 suggests a closing self-improvement step for skills run
   repeatedly against changing systems, without assuming the person running the
   skill can open pull requests against it.

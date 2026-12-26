@@ -17,6 +17,7 @@
  *    output included, under the same guard.
  * 7. Rank, redact, and assemble the `session-search/v1` result.
  */
+import { stat } from 'node:fs/promises';
 import os from 'node:os';
 
 import {
@@ -25,6 +26,7 @@ import {
 } from './search-claude-code.js';
 import { createCodexAdapter } from './search-codex.js';
 import { createCursorAdapter, cursorSlugMatchesCwd } from './search-cursor.js';
+import { noteUnreadable } from './search-jsonl.js';
 import { compileMatcher } from './search-matcher.js';
 import {
   cwdMatchesHint,
@@ -70,7 +72,7 @@ export interface SearchContext {
   onNote?: (note: string) => void;
 }
 
-interface RuntimeState {
+export interface RuntimeState {
   runtime: Runtime;
   adapter: SourceAdapter;
   roots: StoreRoots;
@@ -90,9 +92,9 @@ function hasStore(roots: StoreRoots): boolean {
   );
 }
 
-function sourceStatus(state: RuntimeState): SourceStatus {
-  if (!hasStore(state.roots)) return 'absent';
-  return state.notes.length > 0 ? 'degraded' : 'ok';
+export function sourceStatus(state: RuntimeState): SourceStatus {
+  if (state.notes.length > 0) return 'degraded';
+  return hasStore(state.roots) ? 'ok' : 'absent';
 }
 
 function isoOrNull(ms: number | null): string | null {
@@ -100,11 +102,12 @@ function isoOrNull(ms: number | null): string | null {
 }
 
 /** Resolve roots, enumerate, and apply the time window for every runtime. */
-async function prepare(
+export async function prepare(
   options: SearchOptions,
   context: SearchContext,
   tools: ToolPaths,
   deadline: number | null = null,
+  inventoryOnly = false,
 ): Promise<RuntimeState[]> {
   const states: RuntimeState[] = [];
   for (const runtime of options.runtimes) {
@@ -118,14 +121,20 @@ async function prepare(
       files: [],
       windowFiles: [],
     };
+    const degrade = (note: string) => {
+      if (!state.notes.includes(note)) state.notes.push(note);
+    };
+    // A store behind an unreadable folder is not an absent one.
+    await stat(roots.root).catch((error) => noteUnreadable(error, degrade));
     state.files = await adapter.enumerate({
       home: context.home,
       env: context.env,
       options,
       tools,
       roots,
-      degrade: (note) => state.notes.push(note),
+      degrade,
       deadline,
+      inventoryOnly,
     });
     state.windowFiles = state.files.filter((file) =>
       inTimeWindow(file, options.since, options.until),
