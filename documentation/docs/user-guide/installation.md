@@ -11,7 +11,7 @@ independently versioned plugins:
 
 - `consensus` — peer workflows plus plugin-local `observer` and
   `observer-collab`.
-- `session` — plugin-local `messaging`, `retro`, `handoff`,
+- `session` — plugin-local `messaging`, `retro`, `evidence-search`, `handoff`,
   `export-transcript`, `search`, `reorient`, `fork-to-destination`, `seshtk-cli`,
   `align`, `debrief`, `sitrep`, `next-steps`, `explain-options`, `must-we`, `catch-up`, and `kim`.
 
@@ -101,6 +101,8 @@ availability claim.
   version, schema, and required capabilities; it never downloads, installs, or
   upgrades without authorization. Explanations need no CLI installation. See the
   [Seshtk CLI guide](skills/seshtk-cli.md#prerequisites) for the pinned npm command.
+- `session-evidence-search` (standalone or Session `evidence-search`): the same CLI, 0.3.0 or
+  newer, for listing and reading sessions. Without it the skill stops.
 - `catch-up` (standalone or Session member), optional: the same CLI, 0.2.0 or
   newer, lets it page back through a session's transcript when the history it
   needs has dropped out of view. Without it, `catch-up` works from the visible
@@ -294,6 +296,7 @@ under `skills/`:
 | `must-we`                         | session `must-we`             | [standalone source](https://github.com/tkstang/skills/tree/main/skills/must-we)                     |
 | `catch-up`                        | session `catch-up`            | [standalone source](https://github.com/tkstang/skills/tree/main/skills/catch-up)                    |
 | `kim`                             | session `kim`                 | [standalone source](https://github.com/tkstang/skills/tree/main/skills/kim)                         |
+| `session-evidence-search`         | session `evidence-search`     | [standalone source](https://github.com/tkstang/skills/tree/main/skills/session-evidence-search)     |
 | `session-retro`                   | session `retro`               | [standalone source](https://github.com/tkstang/skills/tree/main/skills/session-retro)               |
 | `session-observer`                | consensus `observer`          | [standalone source](https://github.com/tkstang/skills/tree/main/skills/session-observer)            |
 | `session-observer-collab`         | consensus `observer-collab`   | [standalone source](https://github.com/tkstang/skills/tree/main/skills/session-observer-collab)     |

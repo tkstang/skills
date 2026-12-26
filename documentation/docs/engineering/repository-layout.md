@@ -30,7 +30,7 @@ infrastructure.
 - `skills/delegate/` — generated standalone task delegation skill with its
   bundled provider helper; also available as Consensus plugin-local `delegate`.
 - `plugins/session/` — generated complete session installation unit with local
-  `messaging`, `retro`, `handoff`, `export-transcript`, `search`, `reorient`,
+  `messaging`, `retro`, `evidence-search`, `handoff`, `export-transcript`, `search`, `reorient`,
   `fork-to-destination`, `seshtk-cli`, `align`, `debrief`, `sitrep`,
   `next-steps`, `explain-options`, `must-we`, `catch-up`, and `kim` skills.
 - `.claude-plugin/`, `.cursor-plugin/`, `.agents/plugins/` — repo-root marketplace entries.
@@ -119,6 +119,8 @@ Inside `plugins/session/`:
   pointers to the other Session members are optional and never invoked.
 - `skills/handoff/` — plugin-local form of `session-handoff`.
 - `skills/retro/` — plugin-local form of `session-retro`.
+- `skills/evidence-search/` — plugin-local form of `session-evidence-search`;
+  instruction-only, requires the external Session Toolkit CLI.
 - `skills/reorient/` — plugin-local form of `reorient`.
 - `skills/seshtk-cli/` — instruction-only CLI guidance using the separately
   installed `@tkstang/session-toolkit` package for execution.

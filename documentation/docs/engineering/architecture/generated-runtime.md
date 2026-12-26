@@ -78,6 +78,7 @@ plugin by itself.
 | `src/skills/session-observer-collab`                                                                                             | `skills/session-observer-collab/` and `plugins/consensus/skills/observer-collab/`       |
 | `src/skills/session-handoff`                                                                                                     | `skills/session-handoff/` and `plugins/session/skills/handoff/`                         |
 | `src/skills/session-retro`                                                                                                       | `skills/session-retro/` and `plugins/session/skills/retro/`                             |
+| `src/skills/session-evidence-search`                                                                                             | `skills/session-evidence-search/` and `plugins/session/skills/evidence-search/`         |
 | `src/skills/session-export-transcript`                                                                                           | `skills/session-export-transcript/` and `plugins/session/skills/export-transcript/`     |
 | `src/skills/session-fork-to-destination`                                                                                         | `skills/session-fork-to-destination/` and `plugins/session/skills/fork-to-destination/` |
 | `src/skills/seshtk-cli`                                                                                                          | `skills/seshtk-cli/` and `plugins/session/skills/seshtk-cli/`                           |
@@ -175,10 +176,10 @@ forms.
 
 The session plugin is a separate complete package. `export-transcript`,
 `fork-to-destination`, and `search` each carry their own bundled runtime closure
-inside their skill directory; `handoff`, `retro`, and `reorient` are instruction-only with
+inside their skill directory; `handoff`, `retro`, `evidence-search`, and `reorient` are instruction-only with
 bundled templates or references. Their canonical standalone names stay
 `session-export-transcript`, `session-fork-to-destination`, `session-search`,
-`session-handoff`, `session-retro`, and `reorient`. The instruction-only
+`session-handoff`, `session-retro`, `session-evidence-search`, and `reorient`. The instruction-only
 `seshtk-cli` member keeps that same name in standalone and plugin forms and
 requires the external toolkit CLI only when executing a session operation.
 `align`, `debrief`, `sitrep`, `next-steps`, `explain-options`, `must-we`,

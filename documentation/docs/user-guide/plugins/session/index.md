@@ -15,19 +15,19 @@ a required sequence.
 ```mermaid
 flowchart LR
   accTitle: Choose a Session skill by intent
-  accDescr: Four independent choices group Session skills by need. Understand the work with align, debrief, sitrep, or reorient. Choose a next action with next-steps, understand offered choices with explain-options, or evaluate disputed requirements with must-we. Get ready to act with catch-up. Continue or coordinate with kim, handoff, messaging, or fork-to-destination. Inspect or learn with export-transcript, search, seshtk-cli, or retro. The groups are choices, not workflow stages.
+  accDescr: Four independent choices group Session skills by need. Understand the work with align, debrief, sitrep, or reorient. Choose a next action with next-steps, understand offered choices with explain-options, or evaluate disputed requirements with must-we. Get ready to act with catch-up. Continue or coordinate with kim, handoff, messaging, or fork-to-destination. Inspect or learn with export-transcript, search, evidence-search, seshtk-cli, or retro. The groups are choices, not workflow stages.
   Q{"What do you need?"}
   U["Understand the work<br/>align · debrief<br/>sitrep · reorient"]
   N["Choose a next action<br/>next-steps · catch-up<br/>explain-options · must-we"]
   C["Continue or coordinate<br/>kim · handoff<br/>messaging · fork-to-destination"]
-  I["Inspect or learn<br/>export-transcript · search<br/>seshtk-cli · retro"]
+  I["Inspect or learn<br/>export-transcript · search<br/>evidence-search<br/>seshtk-cli · retro"]
   Q --> U
   Q --> N
   Q --> C
   Q --> I
 ```
 
-_Mermaid updated 2026-12-13_
+_Mermaid updated 2026-12-26_
 
 | What you need                                                  | Skill                                                              | What it produces                                                                                                                                                           |
 | -------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,6 +45,7 @@ _Mermaid updated 2026-12-13_
 | Continue native history in another existing worktree           | [Fork to Destination](../../skills/session-fork-to-destination.md) | Alpha native-fork guidance with optional supported history import; it creates no native fork and transfers no worktree changes.                                            |
 | Keep a readable conversation archive                           | [Export Transcript](../../skills/session-export-transcript.md)     | Sanitized Markdown to review before sharing; an archive, not native session transfer.                                                                                      |
 | Find a past Claude Code, Codex, or Cursor session              | [Search](../../skills/session-search.md)                           | Ranked, redacted candidates with resume hints; reads local stores without writing to them.                                                                                 |
+| Answer a question from many past sessions                      | [Evidence Search](../../skills/session-evidence-search.md)         | Sourced, checked cases and failures with coverage; agrees with you on what counts as evidence first.                                                                       |
 | Use or understand Session Toolkit commands                     | [Seshtk CLI](../../skills/seshtk-cli.md)                           | A verified command workflow with explicit session selection, coverage, and artifact paths; execution requires the external CLI.                                            |
 | Learn from an invocation or bounded episode                    | [Retro](../../skills/session-retro.md)                             | Evidence-backed lessons and improvement proposals; it does not apply them.                                                                                                 |
 
@@ -114,6 +115,7 @@ Next Steps, Explain Options, Must We, Catch Up, and Keep It Moving (`kim`) stay 
 | `fork-to-destination` | `session-fork-to-destination` |
 | `export-transcript`   | `session-export-transcript`   |
 | `search`              | `session-search`              |
+| `evidence-search`     | `session-evidence-search`     |
 | `seshtk-cli`          | `seshtk-cli`                  |
 | `retro`               | `session-retro`               |
 
@@ -130,6 +132,8 @@ that CLI; explanations need no CLI installation, and the skill does not
 automatically download it. Catch Up optionally uses the same CLI to page back
 through a session's transcript when the history it needs has dropped out of
 view, and works from the visible context without it.
+
+Evidence Search is also instruction-only and requires that CLI at 0.3.0 or later.
 
 Session does not require Consensus. [Observer](../../skills/session-observer.md)
 and [Collaborative Observer](../../skills/session-observer-collab.md) are available
