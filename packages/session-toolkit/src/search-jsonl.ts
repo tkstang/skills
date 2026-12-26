@@ -39,13 +39,15 @@ export interface ReadLinesOptions {
   /** Decide from the first bytes whether an oversize line is kept whole. */
   keepOversize?: (prefix: string) => boolean;
   maxOversizeBytes?: number;
+  /** Read at most about this much of the file, then stop. */
+  maxBytes?: number;
   /** Absolute epoch-ms deadline; reading stops once it passes. */
   deadline?: number | null;
 }
 
 export interface ReadLinesResult {
   bytesRead: number;
-  /** True when the callback asked to stop. */
+  /** True when the callback or the byte cap stopped the read. */
   stopped: boolean;
   /** True when the deadline passed before the file was fully read. */
   timedOut: boolean;
@@ -133,12 +135,15 @@ export async function readLines(
         timedOut = true;
         break;
       }
-      const { bytesRead: count } = await handle.read(
-        chunk,
-        0,
+      const allowed = Math.min(
         CHUNK_BYTES,
-        null,
+        (options.maxBytes ?? Infinity) - bytesRead,
       );
+      if (allowed <= 0) {
+        stopped = true;
+        break;
+      }
+      const { bytesRead: count } = await handle.read(chunk, 0, allowed, null);
       if (count === 0) break;
       bytesRead += count;
       const view = chunk.subarray(0, count);
