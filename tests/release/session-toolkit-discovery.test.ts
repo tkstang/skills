@@ -392,6 +392,12 @@ describe('historical listing and exact identity remain separate', () => {
       await expect(
         save('late.md', { until: '2001-01-01' }),
       ).rejects.toMatchObject({ code: 'E_UNAVAILABLE' });
+      for (const [filter, code] of [
+        [{ until: '' }, 'E_USAGE'],
+        [{ session: 'codex:missing', runtime: 'cursor' }, 'E_USAGE'],
+        [{ budget: { maxEntries: 1 } }, 'E_UNAVAILABLE'],
+      ] as const)
+        await expect(save('bad.md', filter)).rejects.toMatchObject({ code });
       await carrier('two', gone);
       await expect(save('no.md', { cwd })).rejects.toMatchObject({
         code: 'E_AMBIGUOUS',

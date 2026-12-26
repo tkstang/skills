@@ -347,14 +347,15 @@ export async function readTranscript(
 }
 export async function resolveSession(
   session: string,
-  context: StoreContext = {},
+  context: StoreContext & Pick<DiscoveryOptions, 'budget'> = {},
 ): Promise<SessionCandidate> {
   // Identity is settled across the whole store: a caller's folder or time
   // filter must not hide a second carrier.
-  const { homeDir, storeRoots } = context;
+  const { homeDir, storeRoots, budget } = context;
   const result = await listSessions({
     homeDir,
     storeRoots,
+    budget,
     session,
     limit: 2,
   });
