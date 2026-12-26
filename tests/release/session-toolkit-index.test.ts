@@ -423,6 +423,27 @@ describe('what the index could not cover', () => {
       unresolvedCwd: 1,
     });
   });
+
+  it('reports an older copy whose folder it cannot find', async () => {
+    const id = '019a0000-0000-7000-8000-000000000304';
+    const meta = codexSessionMeta({ id, cwd: '/work/new' });
+    const copy = (archived: boolean, records: unknown[], day: number) =>
+      writeCodexRollout(temp.home, {
+        id,
+        archived,
+        startedAtMs: Date.parse('2026-09-20T10:00:00Z'),
+        mtimeMs: Date.parse(`2026-09-${day}T10:00:00Z`),
+        records,
+      });
+    copy(false, [meta], 21);
+    copy(true, [{ ...meta, payload: { id } }], 20);
+    const { sessions, coverage } = await index({ cwd: ['/work/app'] });
+    expect(sessions).toEqual([]);
+    expect(coverage).toMatchObject({
+      reasons: ['unresolved-cwd'],
+      unresolvedCwd: 1,
+    });
+  });
 });
 
 describe('seshtk index', () => {

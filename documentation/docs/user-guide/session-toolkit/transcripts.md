@@ -70,6 +70,9 @@ source record. It is null for Cursor, which records none. User-side messages als
 | `answer`    | A recorded answer to the agent's question. The agent usually wrote the option, and some answers are timer defaults. |
 | `unmarked`  | Nothing says who wrote it. It may be a person.                                                                      |
 
+One message can have several text blocks. A marker that opens it covers the later blocks. If a
+marker appears further on, the other blocks are `unmarked`, never `person`.
+
 These labels sort messages; they do not prove who wrote them. Anyone can paste a marker
 at the start of a message, and a person can write into a subagent's session. Before you
 quote an `unmarked` message as someone's words, check the conversation around it.

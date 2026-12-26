@@ -133,33 +133,53 @@ function blocksOf(record: JsonObject): JsonObject[] {
   return Array.isArray(content) ? content.filter(isObject) : [];
 }
 
-/** An agent marker that opens the raw message, whatever a projection drops. */
-function openingAgent(
+/** Text the normalizer takes from a block. */
+const blockText = ({ text, content }: JsonObject): string =>
+  typeof text === 'string' ? text : typeof content === 'string' ? content : '';
+
+/**
+ * An agent marker anywhere in the raw message, whatever a projection drops.
+ * It opens the message when only injected text or a slash command precedes it.
+ */
+function agentMarker(
   runtime: Runtime,
   record: JsonObject,
-): MessageAuthor | undefined {
+): { author: MessageAuthor; opens: boolean } | undefined {
+  let opens = true;
   for (const block of blocksOf(record)) {
-    // The normalizer reads a block's `content` when it has no `text`.
-    const text = typeof block.text === 'string' ? block.text : block.content;
-    if (typeof text !== 'string' || block.type === 'tool_result') continue;
-    const trimmed = text.trimStart();
-    const agent = AGENT_OPENINGS.find(({ pattern }) => pattern.test(trimmed));
-    if (agent) return { kind: 'agent', basis: agent.id };
-    if (!injectedBy(trimmed, runtime)) return undefined;
+    const text = blockText(block).trimStart();
+    if (!text || block.type === 'tool_result') continue;
+    const agent = AGENT_OPENINGS.find(({ pattern }) => pattern.test(text));
+    if (agent) return { author: { kind: 'agent', basis: agent.id }, opens };
+    opens &&=
+      SLASH_COMMAND.test(text) ||
+      parseAutomaticControlEnvelope(text) !== null ||
+      injectedBy(text, runtime) !== undefined;
   }
   return undefined;
 }
 
 /**
- * Which message entries of a Cursor frame are tool results. Cursor projects
- * them as messages, one entry per block with text, in order.
+ * Which entries of a Cursor frame are tool results. Cursor projects them as
+ * messages, in block order, and can leave some blocks out.
  */
-function cursorToolResults(record: JsonObject): boolean[] {
-  return blocksOf(record).flatMap(({ type, text, content }) =>
-    type !== 'tool_use' && (text || (typeof content === 'string' && content))
-      ? [type === 'tool_result']
-      : [],
-  );
+function cursorToolResults(
+  entries: readonly DigestEntry[],
+  record: JsonObject,
+): boolean[] {
+  const blocks = blocksOf(record);
+  let next = 0;
+  return entries.map((entry) => {
+    const at = blocks.findIndex(
+      (block, position) =>
+        position >= next &&
+        block.type !== 'tool_use' &&
+        blockText(block) === entry.text,
+    );
+    if (at < 0) return false;
+    next = at + 1;
+    return blocks[at].type === 'tool_result';
+  });
 }
 
 /**
@@ -174,22 +194,21 @@ export function recordAuthors(
   record: JsonObject,
   child: boolean,
 ): (MessageAuthor | undefined)[] {
-  const results = runtime === 'cursor' ? cursorToolResults(record) : [];
-  let message = 0;
-  const authors = entries.map((entry) =>
-    entry.kind === 'message' && results[message++]
-      ? undefined
-      : entryAuthor(runtime, entry, record, child),
+  const results =
+    runtime === 'cursor' ? cursorToolResults(entries, record) : [];
+  const authors = entries.map((entry, position) =>
+    results[position] ? undefined : entryAuthor(runtime, entry, record, child),
   );
   // One record is one message. A marker that opens it covers its later blocks.
-  const opening = openingAgent(runtime, record);
-  return opening
-    ? authors.map((author) =>
-        author?.kind === 'person' || author?.kind === 'unmarked'
-          ? opening
-          : author,
-      )
-    : authors;
+  // Elsewhere it may be quoted, so nothing in the message is surely a person's.
+  const marker = agentMarker(runtime, record);
+  if (!marker) return authors;
+  return authors.map((author) => {
+    if (author?.kind !== 'person' && author?.kind !== 'unmarked') return author;
+    return marker.opens
+      ? marker.author
+      : { kind: 'unmarked', basis: 'mixed-message' };
+  });
 }
 
 /**

@@ -145,10 +145,19 @@ describe('message authors', () => {
       'agent',
       'agent',
     ]);
-    expect(await kinds(['they sent this:', MARKER])).toEqual([
-      'person',
+    // Further on, the marker may be quoted: then nobody is named.
+    expect(await kinds(['they sent this:', MARKER, 'agree?'])).toEqual([
+      'unmarked',
       'agent',
+      'unmarked',
     ]);
+    const wake =
+      '<session_observer_wake automatic="true" schema_version="2" runtime="codex" lease_id="lease" peer="claude-code:peer" index_base="zero-based-jsonl-record-index" records="1-2">Review.</session_observer_wake>';
+    for (const before of ['', wake, '<command-name>/x</command-name>'])
+      expect((await kinds([before, MARKER, 'ship it'])).slice(-2)).toEqual([
+        'agent',
+        'agent',
+      ]);
     const inContent = await claudeAuthors((env) => [
       claudeUser(env, '', {
         message: {
@@ -352,7 +361,13 @@ describe('message times', () => {
             ],
           },
         },
-        { role: 'user', content: [{ type: 'tool_result', content: 'output' }] },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: '', content: 'ignored' },
+            { type: 'tool_result', content: 'output' },
+          ],
+        },
         { type: 'turn_ended', status: 'success' },
       ],
     );

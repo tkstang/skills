@@ -259,7 +259,11 @@ async function folderScope(
   const { facts, own } = sessionFacts(file);
   const read = await readLines(
     file.path,
-    { maxLineBytes: MAX_FOLDER_BYTES, maxBytes: MAX_FOLDER_BYTES, deadline },
+    {
+      maxLineBytes: MAX_FOLDER_BYTES,
+      maxBytes: Math.min(file.size, MAX_FOLDER_BYTES),
+      deadline,
+    },
     (event) => {
       const record = event.kind === 'line' ? parseJsonObject(event.text) : null;
       if (record) own(record);
@@ -321,6 +325,9 @@ function contentBlocks(record: JsonObject): JsonObject[] {
     : [];
 }
 
+const isTitle = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== '';
+
 interface Scan {
   row: IndexedSession;
   selected: boolean;
@@ -347,10 +354,15 @@ async function scanFile(
   let matches = 0;
   let contextOnly = 0;
   let timedInWindow = false;
+  // Claude Code records its titles in the transcript itself.
+  let custom: unknown;
+  let generated: unknown;
   const { facts, own } = sessionFacts(file);
   const questions = new Map<string, JsonObject>();
 
   const visit = (record: JsonObject): void => {
+    if (record.type === 'custom-title') custom = record.customTitle ?? custom;
+    if (record.type === 'ai-title') generated = record.aiTitle ?? generated;
     if (!own(record)) return;
     const at = recordTime(record);
     const ms = at === null ? null : Date.parse(at);
@@ -445,7 +457,7 @@ async function scanFile(
       archived: file.archived,
       cwd: cwd ?? slug,
       cwdBasis: cwd ? 'recorded' : slug ? 'slug' : null,
-      title: null,
+      title: [custom, generated].find(isTitle) ?? null,
       transcriptPath: file.path,
       bytes: file.size,
       firstAt: iso(session.first),
@@ -580,12 +592,12 @@ async function run(input: IndexOptions): Promise<IndexResult> {
       if (scope === 'unresolved') unresolvedCwd++;
       if (scope === 'in') candidates.push({ file, state });
       // A different older copy matters when either one is in scope.
-      for (const copy of older)
-        if (
-          copy.size !== file.size &&
-          (scope === 'in' || (await scopeOf(copy)) === 'in')
-        )
-          reasons.add('conflicting-copies');
+      for (const copy of older) {
+        if (copy.size === file.size) continue;
+        const other = scope === 'in' ? 'in' : await scopeOf(copy);
+        if (other === 'unresolved') unresolvedCwd++;
+        if (other === 'in') reasons.add('conflicting-copies');
+      }
     }
   }
   const notFound = wanted.filter((id) => !known.has(id));
@@ -625,13 +637,14 @@ async function run(input: IndexOptions): Promise<IndexResult> {
     if (scan.gaps.has('deadline')) break;
     if (scan.contextOnly) contextOnlySessions++;
     if (!scan.selected) continue;
-    const info = await state.adapter.sessionInfo(file);
-    // The adapter caches this object; first prompts can be very large.
-    info.firstPrompt = null;
-    sessions.push({
-      ...scan.row,
-      title: presentText(info.title, TITLE_MAX_CHARS),
-    });
+    let { title } = scan.row;
+    if (file.runtime !== 'claude-code') {
+      const info = await state.adapter.sessionInfo(file);
+      title = info.title;
+      // The adapter caches this object; first prompts can be very large.
+      info.firstPrompt = null;
+    }
+    sessions.push({ ...scan.row, title: presentText(title, TITLE_MAX_CHARS) });
     if (file.isSubagent || scan.row.parentSession !== null) subagents++;
   }
   if (expired()) reasons.add('deadline');
