@@ -68,6 +68,7 @@ describe('repo-layout', () => {
       'phone-a-friend',
       'reorient',
       'seshtk-cli',
+      'session-evidence-search',
       'session-export-transcript',
       'session-fork-to-destination',
       'session-handoff',
