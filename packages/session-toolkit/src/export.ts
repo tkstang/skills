@@ -128,12 +128,26 @@ export async function exportMarkdown(
         'Session/runtime conflict.',
         'Use the session provider.',
       );
-    if (options.cwd && (await realpath(options.cwd)) !== candidate.recordedCwd)
-      throw new ToolkitError(
-        'E_UNAVAILABLE',
-        'Session cwd does not match.',
-        'Use the recorded cwd or omit the cwd filter.',
-      );
+    if (options.cwd || options.since || options.until) {
+      const matching = await listSessions({
+        homeDir: options.homeDir,
+        storeRoots: options.storeRoots,
+        session: options.session,
+        cwd: options.cwd,
+        since: options.since,
+        until: options.until,
+      });
+      if (
+        !matching.candidates.some(
+          ({ transcriptPath }) => transcriptPath === candidate.transcriptPath,
+        )
+      )
+        throw new ToolkitError(
+          'E_UNAVAILABLE',
+          'Session does not match the cwd or time filter.',
+          'Use the recorded cwd or omit the filter.',
+        );
+    }
     candidates = [candidate];
   } else {
     const result = await listSessions({

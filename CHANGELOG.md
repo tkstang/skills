@@ -163,8 +163,9 @@
 
 ### Fixed
 
-- `@tkstang/session-toolkit` 0.3.1: `seshtk list` and `read --session` find sessions in
-  large histories, archived Codex sessions, and sessions whose folder was deleted.
+- `@tkstang/session-toolkit` 0.3.1: `seshtk list` and `read --session` cope with
+  large histories and archived Codex sessions, and `read --session` opens a session whose
+  folder was deleted.
   `seshtk-cli` 1.2.1 and `session-evidence-search` 1.0.1, both in `session` 0.9.7, name the
   new version.
 

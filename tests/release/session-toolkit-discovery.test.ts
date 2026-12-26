@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 
 import {
+  exportMarkdown,
   identifyCurrentTranscript,
   listSessions,
   readTranscript,
@@ -350,5 +351,82 @@ describe('historical listing and exact identity remain separate', () => {
       await expect(readTranscript(options)).rejects.toMatchObject({
         code: 'E_AMBIGUOUS',
       });
+    }));
+  it('refuses a Codex file whose own ID it could not read', async () =>
+    fixture(async (home, cwd) => {
+      await put(join(home, `.codex/archived_sessions/${ID}.jsonl`), [
+        {
+          type: 'session_meta',
+          payload: { id: PARENT, cwd, filler: 'x'.repeat(270_000) },
+        },
+      ]);
+      const options = { homeDir: home, session: `codex:${ID}` };
+      await expect(readTranscript(options)).rejects.toMatchObject({
+        code: 'E_UNAVAILABLE',
+      });
+      expect(
+        (await listSessions({ homeDir: home })).coverage.reasons,
+      ).toContain('codex:identity-unresolved');
+    }));
+  it('never exports one of two sessions sharing an ID because of a filter', async () =>
+    fixture(async (home, cwd) => {
+      const gone = join(home, 'deleted-worktree');
+      const carrier = (n: string, folder: string) =>
+        put(join(home, `.codex/sessions/${n}/rollout-${ID}.jsonl`), [
+          { type: 'session_meta', payload: { id: ID, cwd: folder } },
+          {
+            type: 'response_item',
+            payload: { type: 'message', role: 'user', content: n },
+          },
+        ]);
+      await carrier('one', cwd);
+      const session = `codex:${ID}`;
+      const save = (name: string, filter: object) =>
+        exportMarkdown({
+          homeDir: home,
+          session,
+          out: join(home, name),
+          ...filter,
+        });
+      expect((await save('ok.md', { cwd })).written).toHaveLength(1);
+      await expect(
+        save('late.md', { until: '2001-01-01' }),
+      ).rejects.toMatchObject({ code: 'E_UNAVAILABLE' });
+      await carrier('two', gone);
+      await expect(save('no.md', { cwd })).rejects.toMatchObject({
+        code: 'E_AMBIGUOUS',
+      });
+    }));
+  it('stays within its byte budget and an explicit store', async () =>
+    fixture(async (home, cwd) => {
+      await put(join(home, `.codex/sessions/rollout-${ID}.jsonl`), [
+        { type: 'session_meta', payload: { id: ID, cwd } },
+      ]);
+      const tiny = await listSessions({
+        homeDir: home,
+        runtime: 'codex',
+        budget: { maxAggregateBytes: 1 },
+      });
+      expect(tiny).toMatchObject({
+        candidates: [],
+        coverage: {
+          metadataBytesRead: 0,
+          reasons: ['codex:source-byte-budget'],
+        },
+      });
+      const empty = join(home, 'other-store');
+      await mkdir(empty);
+      const previous = process.cwd();
+      process.chdir(empty);
+      try {
+        const listed = await listSessions({
+          homeDir: home,
+          runtime: 'codex',
+          storeRoots: { codex: '' },
+        });
+        expect(listed.candidates).toEqual([]);
+      } finally {
+        process.chdir(previous);
+      }
     }));
 });

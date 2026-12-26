@@ -133,11 +133,12 @@ export async function listSessions(
       options.homeDir ?? homedir(),
       runtime === 'claude-code' ? '.claude' : `.${runtime}`,
     );
-    const roots = override
-      ? [resolve(override)]
-      : runtime === 'codex'
-        ? [resolve(home, 'sessions'), resolve(home, 'archived_sessions')]
-        : [resolve(home, 'projects')];
+    const roots =
+      override !== undefined
+        ? [resolve(override)]
+        : runtime === 'codex'
+          ? [resolve(home, 'sessions'), resolve(home, 'archived_sessions')]
+          : [resolve(home, 'projects')];
     let entries = 0,
       bytes = 0,
       retained = 0,
@@ -200,8 +201,8 @@ export async function listSessions(
             (until !== undefined && info.mtimeMs >= until)
           )
             continue;
-          // Only the start of each file is read, so its full size costs nothing.
-          if (bytes >= maxSource) {
+          // Only the start of each file is read, so only that is charged.
+          if (bytes + Math.min(info.size, maxMetadata) > maxSource) {
             stop('source-byte-budget');
             break;
           }
@@ -221,6 +222,12 @@ export async function listSessions(
           }
           bytes += read.bytesRead;
           metadataBytesRead += read.bytesRead;
+          // Codex states its ID in the first record. Without that record the file
+          // name is only a claim, and it can hide another session or a copy.
+          if (runtime === 'codex' && !read.records.length && read.incomplete) {
+            reasons.add('codex:identity-unresolved');
+            continue;
+          }
           const meta = extractMetaFromRecords(runtime, read.records, path);
           if (!meta) {
             reasons.add(`${runtime}:invalid-metadata`);
@@ -342,7 +349,15 @@ export async function resolveSession(
   session: string,
   context: StoreContext = {},
 ): Promise<SessionCandidate> {
-  const result = await listSessions({ ...context, session, limit: 2 });
+  // Identity is settled across the whole store: a caller's folder or time
+  // filter must not hide a second carrier.
+  const { homeDir, storeRoots } = context;
+  const result = await listSessions({
+    homeDir,
+    storeRoots,
+    session,
+    limit: 2,
+  });
   if (result.candidates.length > 1)
     throw new ToolkitError(
       'E_AMBIGUOUS',

@@ -11,6 +11,9 @@ plugin versions. These notes describe package content, not publication receipts.
   whole files although only the start of each is read, so a few large sessions could stop
   discovery before it reached the rest. It now counts bytes read, up to 2 GiB for Claude
   Code and Codex.
+- Discovery refuses a Codex file whose own session ID it cannot read, instead of trusting
+  the file name. `export --session` settles identity across the whole store before it
+  applies a folder or time filter.
 - Discovery includes archived Codex sessions. Candidates gain `archived`.
 - A session whose recorded folder was deleted can be read by its ID, and no longer makes
   `list` report incomplete coverage.
