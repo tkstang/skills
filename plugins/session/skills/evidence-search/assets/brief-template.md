@@ -40,17 +40,19 @@ seshtk parse <transcriptPath> --runtime <runtime> --include-tool-calls --json |
   jq --arg since '<start, or empty>' --arg until '<end, or empty>' -f read.jq
 ```
 
-- **Continue** with `--cursor <nextCursor>` and the same options. If `records` is 0 or the
-  cursor does not change, one record is larger than the page: double `--max-bytes`, starting
-  from 4000000.
+- **Continue** with `--cursor <nextCursor>` and the same options. If `records` is 0 and
+  `coverage.reasons` says `byte-budget`, one record is larger than the page: double
+  `--max-bytes`, starting from 4000000. If it says `incomplete-tail`, stop: the file ends in an
+  unfinished record.
 - **Cursor sessions:** read the whole file as one page with `--max-bytes <bytes>`. A turn split
   across pages loses messages.
-- **Read in full** means `coverage.complete` is true on the last page and no page listed
-  `problems`. Otherwise it is partly read. A session that is still running and has changed is
-  partly read too.
+- **Read in full** means `coverage.complete` is true on the last page, no page listed
+  `problems`, and you opened every message marked `cut`. Otherwise it is partly read. So is a
+  session that is still running and has changed.
 - **Untimed** messages may fall outside the agreed dates. Use them only if the dates do not
   matter for the case, and say so.
-- **Results:** add `--include-tool-results` for short previews. For one record in full, use
+- **Cut messages and results:** the filter shortens long messages and marks them `cut`, and
+  `--include-tool-results` gives short previews. For one record in full, use
   `--from-offset <sourceOrdinal> --max-records 1 --max-bytes <bytes>` without the filter, only
   for a record the filter showed you, and look at `.data.records[0].record`.
 - **An empty result is not proof of success.** The agent's own filter may have hidden an
@@ -103,7 +105,7 @@ Other marks that mean an agent wrote it: <list, or "none known">
 
    Case ID: `<provider>:<session id>#<sourceOrdinal>` of the record that shows it best.
    Source: the computer's label and every `sourceOrdinal` you rely on. The lead finds the path
-   in `sessions.json`.
+   in the index.
 
 2. **For each of the best three:** what happened step by step, one or two short quotes with
    their author, and what else could explain it.
