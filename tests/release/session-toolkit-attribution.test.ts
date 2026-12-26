@@ -149,6 +149,18 @@ describe('message authors', () => {
       'person',
       'agent',
     ]);
+    const inContent = await claudeAuthors((env) => [
+      claudeUser(env, '', {
+        message: {
+          role: 'user',
+          content: [
+            { type: 'text', content: MARKER },
+            { type: 'text', text: 'ship it' },
+          ],
+        },
+      }),
+    ]);
+    expect(inContent.map(({ kind }) => kind)).toEqual(['agent', 'agent']);
     // The reader drops text with a command tag, but not who opened the message.
     const command = `${MARKER} <command-name>/x</command-name>`;
     expect(await kinds([command, 'ship it'])).toEqual(['agent']);
@@ -258,6 +270,31 @@ describe('message authors', () => {
     );
     // Without the header the page cannot tell, and must not guess a person.
     expect(await codex({ parent_thread_id: other }, 1)).toBe('unmarked');
+  });
+});
+
+describe('copied history', () => {
+  it('does not call a parent’s own messages agent-written', async () => {
+    const id = '019a0000-0000-7000-8000-000000000205';
+    const path = writeCodexRollout(temp.home, {
+      id,
+      startedAtMs: Date.now(),
+      records: [
+        codexSessionMeta({
+          id,
+          sessionId: '019a0000-0000-7000-8000-000000000206',
+          cwd: '/work/app',
+          subagentHistoryStartOrdinal: 2,
+        }),
+        codexMessage('user', 'asked in the parent', 1),
+        codexMessage('user', 'asked of the child', 2),
+      ],
+    });
+    const page = await parseTranscript({ runtime: 'codex', path });
+    expect(page.messages.map(({ author }) => author?.kind)).toEqual([
+      'unmarked',
+      'agent',
+    ]);
   });
 });
 

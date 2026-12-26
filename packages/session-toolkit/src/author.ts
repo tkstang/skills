@@ -138,8 +138,10 @@ function openingAgent(
   runtime: Runtime,
   record: JsonObject,
 ): MessageAuthor | undefined {
-  for (const { type, text } of blocksOf(record)) {
-    if (typeof text !== 'string' || type === 'tool_result') continue;
+  for (const block of blocksOf(record)) {
+    // The normalizer reads a block's `content` when it has no `text`.
+    const text = typeof block.text === 'string' ? block.text : block.content;
+    if (typeof text !== 'string' || block.type === 'tool_result') continue;
     const trimmed = text.trimStart();
     const agent = AGENT_OPENINGS.find(({ pattern }) => pattern.test(trimmed));
     if (agent) return { kind: 'agent', basis: agent.id };

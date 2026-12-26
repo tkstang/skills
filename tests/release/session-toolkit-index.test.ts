@@ -375,7 +375,7 @@ describe('what the index could not cover', () => {
     ]);
   });
 
-  it.skipIf(process.getuid?.() === 0)(
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'reports folders and files it may not read',
     async () => {
       const { path } = claude((env) => [claudeUser(env, 'needle')]);
@@ -450,7 +450,8 @@ describe('seshtk index', () => {
     const result = cli(['-p', 'needle', '--out', out]);
     expect(result.data).toMatchObject({ out, totals: { sessions: 1 } });
     expect(result.text).not.toContain('Rotate');
-    expect(statSync(out).mode & 0o777).toBe(0o600);
+    if (process.platform !== 'win32')
+      expect(statSync(out).mode & 0o777).toBe(0o600);
     const written = readFileSync(out, 'utf8');
     expect(written).toContain('Rotate');
     expect(written).not.toContain(secret);

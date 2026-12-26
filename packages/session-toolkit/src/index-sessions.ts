@@ -405,7 +405,9 @@ async function scanFile(
 
   const read = await readLines(
     file.path,
-    { maxLineBytes: MAX_RECORD_BYTES, deadline },
+    // Stop at the size that was counted, authorized and is reported, even if a
+    // live transcript has grown since.
+    { maxLineBytes: MAX_RECORD_BYTES, maxBytes: file.size, deadline },
     (event) => {
       if (event.kind === 'oversize') {
         gaps.add('oversized-record');

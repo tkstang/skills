@@ -16,6 +16,7 @@ import type {
   JsonObject,
   TranscriptMeta,
 } from './provider-runtime.js';
+import { isInheritedRecord } from './search-codex.js';
 
 export interface ReadOptions {
   runtime: Provider;
@@ -276,7 +277,7 @@ function entryAuthors(
   runtime: Provider,
   entries: DigestEntry[],
   records: SourceRecord[],
-  child: boolean,
+  child: (record: JsonObject) => boolean,
 ): Map<DigestEntry, MessageAuthor> {
   const bySource = new Map<number, DigestEntry[]>();
   for (const entry of entries) {
@@ -286,12 +287,13 @@ function entryAuthors(
     else bySource.set(index, [entry]);
   }
   const authors = new Map<DigestEntry, MessageAuthor>();
-  for (const [index, group] of bySource)
-    recordAuthors(runtime, group, records[index].record, child).forEach(
-      (author, position) => {
-        if (author) authors.set(group[position], author);
-      },
-    );
+  for (const [index, group] of bySource) {
+    const { record } = records[index];
+    const labels = recordAuthors(runtime, group, record, child(record));
+    labels.forEach((author, position) => {
+      if (author) authors.set(group[position], author);
+    });
+  }
   return authors;
 }
 /** A stateless source-byte-bounded page. No discovery, state writes or digest slicing. */
@@ -552,17 +554,24 @@ export async function parseTranscript(
       }
     }
     // Only a page that starts at byte 0 can show a Codex session's own header.
-    const child = isChildTranscript(
-      runtime,
-      path,
-      pageStart === 0 && from === 0 ? records[0]?.record : undefined,
-    );
+    const header =
+      pageStart === 0 && from === 0 ? records[0]?.record : undefined;
+    const child = isChildTranscript(runtime, path, header);
+    const own = header
+      ? extractMetaFromRecords(runtime, [header], path)
+      : undefined;
     const entries = normalizeEntries(
       runtime,
       records.map((row) => row.record),
       options,
     );
-    const authors = entryAuthors(runtime, entries, records, child);
+    // History copied from a parent says nothing about who wrote it.
+    const authors = entryAuthors(
+      runtime,
+      entries,
+      records,
+      (record) => child && !isInheritedRecord(own ?? {}, record),
+    );
     const messages: TranscriptPage['messages'] = entries.map((message) => {
       const source = records[message.recordIndex];
       const origin =

@@ -55,6 +55,9 @@ Injected text, such as the list of installed skills, can contain a word in every
 session. A match there does not qualify a session; `totals.contextOnlySessions` says
 how many were left out for that reason.
 
+A Cursor prompt whose turn has not ended is counted, although `parse` shows it only once
+the turn ends. A transcript that grows during the scan is read up to the reported `bytes`.
+
 A provider can record one tool result twice. Treat match counts as counts of
 records, not of events.
 

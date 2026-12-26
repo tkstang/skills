@@ -58,7 +58,7 @@ line, byte offset, or decoded-object index for a provider source ordinal.
 
 ## Message times and authors
 
-Since Session Toolkit 0.3.0, each message from `read` and `parse` has `at`, the time of its
+Since Session Toolkit 0.3.0, each message in the JSON output of `read` and `parse` has `at`, the time of its
 source record. It is null for Cursor, which records none. User-side messages also have
 `author`, with a `kind` and the rule that decided it in `basis`:
 
