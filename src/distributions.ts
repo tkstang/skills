@@ -554,6 +554,35 @@ export const distributions: readonly DistributionDeclaration[] = [
     ],
   },
   {
+    owner: 'session-evidence-search',
+    source: 'src/skills/session-evidence-search',
+    optionalSkills: [
+      {
+        name: 'session-search',
+        installUrl:
+          'https://github.com/tkstang/skills/tree/main/skills/session-search',
+      },
+      {
+        name: 'session-retro',
+        installUrl:
+          'https://github.com/tkstang/skills/tree/main/skills/session-retro',
+      },
+    ],
+    targets: [
+      {
+        kind: 'standalone',
+        name: 'session-evidence-search',
+        output: 'skills/session-evidence-search',
+      },
+      {
+        kind: 'plugin',
+        plugin: 'session',
+        name: 'evidence-search',
+        output: 'plugins/session/skills/evidence-search',
+      },
+    ],
+  },
+  {
     owner: 'session-search',
     source: 'src/skills/session-search',
     allowedSourceRoots: [

@@ -26,6 +26,7 @@
     - [Land PR](docs/user-guide/skills/land-pr.md) — Repair and verify a pull request, then merge its checked head and confirm the remote result.
     - [Author Skill](docs/user-guide/skills/author-skill.md) — Create, revise, migrate, or review agent skills using the target repository’s own authoring and distribution conventions.
     - [Complexity Review](docs/user-guide/skills/complexity-review.md) — Judge whether each schema, script, test, harness, agent pass, or abstraction in a plan or implementation earns its cost, and get the minimum sufficient version.
+    - [Session Evidence Search](docs/user-guide/skills/session-evidence-search.md) — Answer a question from many past sessions with sourced, checked evidence, including where things failed and what could not be established.
     - [Session Retro](docs/user-guide/skills/session-retro.md) — Review one exact frozen session episode and propose evidence-backed improvements without applying them.
     - [Session Handoff](docs/user-guide/skills/session-handoff.md) — Prepare concise evidence-grounded continuation context, with optional observer review and sanitized transcript export.
     - [Session Export Transcript](docs/user-guide/skills/session-export-transcript.md) — Export the current coding-agent session to a sanitized, branch-named Markdown transcript.

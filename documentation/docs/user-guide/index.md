@@ -24,7 +24,7 @@ What ships today:
   `must-we` evaluates disputed requirements, `catch-up` gives where things stand,
   what is waiting on you, and ordered next steps, and `kim` (Keep It
   Moving) continues the work around real blockers. `messaging`, `handoff`,
-  `export-transcript`, `search`, `fork-to-destination`, `seshtk-cli`, and `retro`
+  `export-transcript`, `search`, `evidence-search`, `fork-to-destination`, `seshtk-cli`, and `retro`
   support coordination, continuity, session evidence, and lessons.
 - **Session Toolkit** — the `seshtk` terminal command and typed ESM library
   find, read, search, and export local Claude Code, Codex, and Cursor sessions.
