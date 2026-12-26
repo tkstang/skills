@@ -14,7 +14,7 @@
 - **What happened:** <step by step>
 - **In their words:** "<short quote>" (<person | agent | author unclear>)
 - **What else could explain it:** <best other explanation, and why it is less likely or not>
-- **Source:** `<case ID>`, <host>, <transcript path>
+- **Source:** `<case ID>`, <computer>
 
 ## Failures
 
@@ -38,5 +38,5 @@ Status is fixed since, still happens or can't tell.
 
 ## Coverage
 
-<Sessions read, partly read, failed and skipped; gaps the index reported; computers and tools
+<Sessions read in full, searched, partly read, failed and skipped; gaps the index reported; computers and tools
 not searched; who read the sessions.>
