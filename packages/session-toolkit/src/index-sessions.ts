@@ -5,11 +5,10 @@
  * text, because one transcript can exceed 400 MB. `rg` is not used: it reads
  * raw bytes and can miss text the classifiers derive from a record.
  */
-import { open } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import path from 'node:path';
 
-import { entryAuthor, recordTime } from './author.js';
+import { isChildTranscript, recordAuthors, recordTime } from './author.js';
 import type { AuthorKind } from './author.js';
 import { ToolkitError, selector, type Provider } from './domain.js';
 import {
@@ -17,12 +16,7 @@ import {
   normalizeEntries,
 } from './provider-runtime.js';
 import type { JsonObject } from './provider-runtime.js';
-import { claudeSlugMatchesCwd } from './search-claude-code.js';
-import {
-  isAgentSource,
-  isInheritedRecord,
-  readCodexHeader,
-} from './search-codex.js';
+import { isInheritedRecord } from './search-codex.js';
 import { cursorSlugMatchesCwd } from './search-cursor.js';
 import { parseJsonObject, readLines } from './search-jsonl.js';
 import { compileMatcher } from './search-matcher.js';
@@ -41,6 +35,8 @@ import { usage } from './search.js';
 export const INDEX_SCHEMA = 'session-index/v1';
 /** One JSONL record; a longer one is skipped and reported. */
 const MAX_RECORD_BYTES = 64 * 1024 * 1024;
+/** How far into a transcript to look for its folder before giving up. */
+const MAX_FOLDER_BYTES = 8 * 1024 * 1024;
 
 export interface IndexOptions {
   patterns?: string[];
@@ -99,6 +95,7 @@ export type IndexGap =
   | 'malformed-record'
   | 'oversized-record'
   | 'unresolved-cwd'
+  | 'conflicting-copies'
   | 'session-not-found'
   | 'deadline';
 
@@ -196,29 +193,73 @@ function resolve(input: IndexOptions): ResolvedOptions {
 
 type Scope = 'in' | 'out' | 'unresolved';
 
-/** Strict folder test on the first folder the transcript itself records. */
+/** Folder a record states, for the runtimes that record one. */
+function recordFolder(runtime: Provider, record: JsonObject): string | null {
+  const source =
+    runtime === 'claude-code'
+      ? record
+      : record.type === 'session_meta' || record.type === 'turn_context'
+        ? (record.payload as JsonObject | undefined)
+        : undefined;
+  const cwd = source?.cwd;
+  return typeof cwd === 'string' && path.isAbsolute(cwd) ? cwd : null;
+}
+
+/**
+ * Strict folder test on the first folder the transcript itself records. Store
+ * folder names are not used for Claude Code: they are lossy, and a session can
+ * be stored under another one. Cursor records nothing better.
+ */
 async function folderScope(
   file: SessionFile,
-  state: RuntimeState,
   folders: readonly string[],
 ): Promise<Scope> {
+  const { runtime } = file;
   if (folders.length === 0) return 'in';
-  const slug = file.projectSlug ?? '';
-  if (file.runtime === 'cursor')
-    return folders.some((folder) => cursorSlugMatchesCwd(slug, folder))
+  if (runtime === 'cursor')
+    return folders.some((folder) =>
+      cursorSlugMatchesCwd(file.projectSlug ?? '', folder),
+    )
       ? 'in'
       : 'out';
-  if (
-    file.runtime === 'claude-code' &&
-    !folders.some((folder) => claudeSlugMatchesCwd(slug, folder))
-  )
-    return 'out';
-  const cwd =
-    file.runtime === 'codex'
-      ? (await readCodexHeader(file.path, file.size).catch(() => null))?.cwd
-      : (await state.adapter.sessionInfo(file)).cwd;
-  if (!cwd) return 'unresolved';
+  let cwd: string | null = null;
+  let seen = 0;
+  await readLines(file.path, { maxLineBytes: MAX_RECORD_BYTES }, (event) => {
+    if (event.kind === 'oversize') seen += event.bytes;
+    else {
+      seen += event.text.length;
+      const record = parseJsonObject(event.text);
+      if (record) cwd = recordFolder(runtime, record);
+    }
+    return cwd === null && seen < MAX_FOLDER_BYTES;
+  });
+  if (cwd === null) return 'unresolved';
   return cwdMatchesHint(cwd, folders) ? 'in' : 'out';
+}
+
+/**
+ * One file per session. A session can exist twice, for example live and
+ * archived; the newest copy counts, and a different older one is reported.
+ */
+function withoutCopies(files: readonly SessionFile[]): {
+  files: SessionFile[];
+  conflicts: Set<SessionFile>;
+} {
+  const conflicts = new Set<SessionFile>();
+  const groups = new Map<string, SessionFile[]>();
+  for (const file of files) {
+    // Child IDs are only unique within their parent.
+    const key = JSON.stringify([file.sessionId, file.parentSessionId]);
+    groups.set(key, [...(groups.get(key) ?? []), file]);
+  }
+  const newest = [...groups.values()].map((copies) => {
+    const [first, ...rest] = copies.toSorted(
+      (a, b) => b.mtimeMs - a.mtimeMs || b.size - a.size,
+    );
+    if (rest.some(({ size }) => size !== first.size)) conflicts.add(first);
+    return first;
+  });
+  return { files: newest, conflicts };
 }
 
 /** Records that ask the user a question, keyed by the ID an answer cites. */
@@ -280,54 +321,37 @@ async function scanFile(
   let matches = 0;
   let contextOnly = 0;
   let timedInWindow = false;
-  let malformed = 0;
-  let lastMalformed = false;
   let cwd: string | null = null;
   let parent = file.parentSessionId;
   let forkedFrom: string | null = null;
-  let child = false;
+  let child = isChildTranscript(runtime, file.path);
   let header = false;
   let inherited: Pick<SessionFile, 'subagentHistoryStartOrdinal'> = file;
   const questions = new Map<string, JsonObject>();
-  // Full-length question answers come from the per-file classifier; ordinary
-  // records use the plain one, which never drops a repeated tool text.
-  const answers = state.adapter.fileClassifier?.();
 
   const visit = (record: JsonObject): void => {
     // Only the first header is the session's own; copied parents can follow it.
     if (record.type === 'session_meta' && runtime === 'codex' && !header) {
       header = true;
       const meta = extractMetaFromRecords(runtime, [record], file.path);
+      child = isChildTranscript(runtime, file.path, record);
       if (meta) {
-        cwd = meta.recordedCwd;
         parent = meta.parentSessionId ?? parent;
         forkedFrom = meta.forkedFromSessionId ?? null;
         inherited = {
           subagentHistoryStartOrdinal: meta.subagentHistoryStartOrdinal,
         };
-        const payload = record.payload as JsonObject | undefined;
-        child =
-          isAgentSource(payload?.source) || meta.parentSessionId !== undefined;
       }
     }
     if (isInheritedRecord(inherited, record)) return;
-    if (
-      cwd === null &&
-      runtime === 'claude-code' &&
-      typeof record.cwd === 'string' &&
-      path.isAbsolute(record.cwd)
-    )
-      cwd = record.cwd;
+    cwd ??= recordFolder(runtime, record);
 
     const at = recordTime(record);
     const ms = at === null ? null : Date.parse(at);
     extend(session, ms);
     for (const id of questionIds(record)) questions.set(id, record);
     if (ms !== null) {
-      if (!inWindow(ms)) {
-        if (matcher && answers) answers(record, false);
-        return;
-      }
+      if (!inWindow(ms)) return;
       timedInWindow = true;
     }
 
@@ -336,24 +360,35 @@ async function scanFile(
       record.type === 'queue-operation'
         ? []
         : userEntries(record, runtime, questions);
-    const labels = entries.flatMap(
-      (entry) => entryAuthor(runtime, entry, record, child) ?? [],
-    );
+    const labels = recordAuthors(runtime, entries, record, child);
     // One record is one message; injected blocks can sit beside the real text.
     const label =
-      labels.find(({ kind }) => kind !== 'automatic') ?? labels.at(0);
+      labels.find((author) => author && author.kind !== 'automatic') ??
+      labels.find((author) => author);
     if (label) authors[label.kind]++;
 
     if (!matcher) return;
-    const roles = [
-      ...state.adapter.classifyRecord(record, options.includeTools),
-      ...(answers?.(record, false) ?? []),
-      ...entries.filter(({ kind }) => kind === 'command_message'),
-    ].flatMap(({ role, text }) => (matcher.match(text) ? [role] : []));
-    if (roles.some((role) => role !== 'context')) {
+    const hit = (text: string) => matcher.match(text) !== null;
+    const real =
+      entries.some(
+        ({ kind, text }, position) =>
+          labels[position] !== undefined &&
+          labels[position].kind !== 'automatic' &&
+          // The normalizer shortens answers; the full text is matched below.
+          kind !== 'ask_user' &&
+          hit(text),
+      ) ||
+      state.adapter
+        .classifyRecord(record, options.includeTools)
+        .some(
+          ({ role, text }) =>
+            (role === 'assistant' || role === 'tool') && hit(text),
+        ) ||
+      answerTexts(record, state, questions).some(hit);
+    if (real) {
       matches++;
       extend(matched, ms);
-    } else if (roles.length > 0) contextOnly++;
+    } else if (entries.some(({ text }) => hit(text))) contextOnly++;
   };
 
   const read = await readLines(
@@ -362,20 +397,17 @@ async function scanFile(
     (event) => {
       if (event.kind === 'oversize') {
         gaps.add('oversized-record');
-        lastMalformed = false;
         return;
       }
+      // A live session can end mid-record. That is not a gap in what exists,
+      // and Cursor's reader never delivers an unfinished frame.
+      if (event.open && runtime === 'cursor') return;
       const record = parseJsonObject(event.text);
-      lastMalformed = record === null;
       if (record) visit(record);
-      else malformed++;
+      else if (!event.open) gaps.add('malformed-record');
     },
   );
   if (read.timedOut) gaps.add('deadline');
-  // A live session can end mid-record. That is not a gap in what exists.
-  if (malformed && lastMalformed && !(await endsWithNewline(file.path)))
-    malformed--;
-  if (malformed) gaps.add('malformed-record');
 
   const untimed = session.first === null;
   if (untimed) {
@@ -417,16 +449,24 @@ async function scanFile(
   };
 }
 
+/** Question records that this record answers. */
+function askedIn(
+  record: JsonObject,
+  questions: ReadonlyMap<string, JsonObject>,
+): JsonObject[] {
+  return answeredIds(record).flatMap((id) => {
+    const question = questions.get(id);
+    return question ? [question] : [];
+  });
+}
+
 /** User-side entries of one record, pairing an answer with its question. */
 function userEntries(
   record: JsonObject,
   runtime: Provider,
   questions: ReadonlyMap<string, JsonObject>,
 ) {
-  const asked: JsonObject[] = answeredIds(record).flatMap((id) => {
-    const question = questions.get(id);
-    return question ? [question] : [];
-  });
+  const asked = askedIn(record, questions);
   // Cursor holds messages back until a turn ends; one record has no turn.
   const records: JsonObject[] =
     runtime === 'cursor'
@@ -441,16 +481,21 @@ function userEntries(
   );
 }
 
-async function endsWithNewline(file: string): Promise<boolean> {
-  const handle = await open(file, 'r');
-  try {
-    const { size } = await handle.stat();
-    const byte = Buffer.alloc(1);
-    await handle.read(byte, 0, 1, Math.max(0, size - 1));
-    return byte[0] === 0x0a;
-  } finally {
-    await handle.close();
-  }
+/** Full-length answers to the agent's questions; the normalizer cuts them. */
+function answerTexts(
+  record: JsonObject,
+  state: RuntimeState,
+  questions: ReadonlyMap<string, JsonObject>,
+): string[] {
+  const classify = state.adapter.fileClassifier?.();
+  if (!classify) return [];
+  const asked = askedIn(record, questions);
+  for (const question of asked) classify(question, false);
+  return asked.length
+    ? classify(record, false).flatMap(({ role, text }) =>
+        role === 'user' ? [text] : [],
+      )
+    : [];
 }
 
 /** List every session in scope with its times, authors and match counts. */
@@ -481,6 +526,7 @@ async function run(input: IndexOptions): Promise<IndexResult> {
     { home: input.home ?? homedir(), env },
     { rg: null, sqlite3: probe.sqlite3 },
     deadline,
+    true,
   );
 
   const reasons = new Set<IndexGap>();
@@ -492,18 +538,20 @@ async function run(input: IndexOptions): Promise<IndexResult> {
   const recent = (file: SessionFile) =>
     options.since === null || file.mtimeMs >= options.since;
   for (const state of states) {
-    for (const file of state.files)
-      known.add(`${file.runtime}:${file.sessionId}`);
-    for (const file of state.files.filter(recent)) {
-      if (
-        wanted.length &&
-        !wanted.includes(`${file.runtime}:${file.sessionId}`)
-      )
-        continue;
+    const { files, conflicts } = withoutCopies(state.files);
+    for (const file of files) {
+      const id = `${file.runtime}:${file.sessionId}`;
+      known.add(id);
+      if (!recent(file) || (wanted.length && !wanted.includes(id))) continue;
       if (expired()) break;
-      const scope = await folderScope(file, state, options.cwdHints);
+      const scope = await folderScope(file, options.cwdHints).catch(() => {
+        reasons.add('unreadable-file');
+        return 'out' as const;
+      });
       if (scope === 'unresolved') unresolvedCwd++;
-      if (scope === 'in') candidates.push({ file, state });
+      if (scope !== 'in') continue;
+      candidates.push({ file, state });
+      if (conflicts.has(file)) reasons.add('conflicting-copies');
     }
   }
   const notFound = wanted.filter((id) => !known.has(id));
@@ -543,8 +591,13 @@ async function run(input: IndexOptions): Promise<IndexResult> {
     if (scan.gaps.has('deadline')) break;
     if (scan.contextOnly) contextOnlySessions++;
     if (!scan.selected) continue;
-    const { title } = await state.adapter.sessionInfo(file);
-    sessions.push({ ...scan.row, title: presentText(title, TITLE_MAX_CHARS) });
+    const info = await state.adapter.sessionInfo(file);
+    // The adapter caches this object; first prompts can be very large.
+    info.firstPrompt = null;
+    sessions.push({
+      ...scan.row,
+      title: presentText(info.title, TITLE_MAX_CHARS),
+    });
     if (file.isSubagent || scan.row.parentSession !== null) subagents++;
   }
   if (expired()) reasons.add('deadline');

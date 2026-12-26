@@ -79,10 +79,12 @@ First match wins:
 | 3     | Observer automatic-control envelope, Claude task notification                                     | `automatic` |
 | 4     | Claude `isCompactSummary` or `isMeta`                                                             | `automatic` |
 | 5     | Text the existing hidden-context rules recognize, or that opens with a known runtime tag or notice | `automatic` |
-| 6     | Claude sidechain record, or a session with a native parent                                        | `agent`     |
+| 6     | Claude sidechain record, a subagent transcript, or a Codex session with a native parent           | `agent`     |
 | 7     | Claude's own top-level `origin.kind: human` on the raw record                                     | `person`    |
 | 8     | Anything else                                                                                     | `unmarked`  |
 
+- An agent marker that opens a message covers its later text blocks too.
+- Codex names a parent only in its header, so later pages say `unmarked` for a child.
 - `answer`: a recorded choice. The option text was usually written by the agent, and
   some answers are timer defaults. It is never the person's own wording by default.
 - `unmarked`: nothing says who wrote it. It may be a person.
@@ -170,7 +172,7 @@ does not.
 **Coverage.** Complete means every supported transcript file found at capture time was
 read to its end. These make it incomplete, each with a reason: a folder or file that exists
 but cannot be read, malformed or oversized records, a deadline, an unresolved folder, and an
-ID that was not found. An unfinished last line in a live session does not.
+ID that was not found, and an older copy of a session that differs from the newest. An unfinished last line in a live session does not.
 
 **Privacy.** Titles are redacted and capped. `--out` writes a new file with mode `0600`,
 refuses an existing path, and returns only `totals`, `coverage` and the path. Errors carry

@@ -15,7 +15,7 @@ plugin versions. These notes describe package content, not publication receipts.
   loaded skills, notices and question answers no longer look like a person's text.
   The `origin` field is unchanged.
 - `search` and `search estimate` report a source as degraded when a session folder
-  or file exists but cannot be read. Before, it was skipped silently.
+  exists but cannot be read. Before, it was skipped silently.
 
 ## [0.2.0]
 

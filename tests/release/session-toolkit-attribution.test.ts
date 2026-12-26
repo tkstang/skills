@@ -121,6 +121,36 @@ describe('message authors', () => {
     expect(author.kind).toBe(kind);
   });
 
+  it('treats a control message as automatic even with a human origin', async () => {
+    const text =
+      '<session_observer_wake automatic="true" schema_version="2" runtime="codex" lease_id="lease" peer="claude-code:peer" index_base="zero-based-jsonl-record-index" records="1-2">Review.</session_observer_wake>';
+    const [author] = await claudeAuthors((env) => [claudeUser(env, text)]);
+    expect(author).toEqual({ kind: 'automatic', basis: 'automatic-control' });
+  });
+
+  it('applies an opening marker to every block of the same message', async () => {
+    const blocks = (...texts: string[]) => ({
+      message: {
+        role: 'user',
+        content: texts.map((text) => ({ type: 'text', text })),
+      },
+    });
+    const reminder = '<system-reminder>x</system-reminder>';
+    const kinds = (texts: string[]) =>
+      claudeAuthors((env) => [claudeUser(env, '', blocks(...texts))]).then(
+        (authors) => authors.map(({ kind }) => kind),
+      );
+    expect(await kinds([reminder, MARKER, 'ship it'])).toEqual([
+      'automatic',
+      'agent',
+      'agent',
+    ]);
+    expect(await kinds(['they sent this:', MARKER])).toEqual([
+      'person',
+      'agent',
+    ]);
+  });
+
   it('never presents an answer to the agent as the person’s own words', async () => {
     const authors = await claudeAuthors((env) => [
       claudeToolUse(env, 'ask', 'AskUserQuestion', question),
@@ -152,27 +182,50 @@ describe('message authors', () => {
     expect(page.messages.at(-1)?.author?.kind).toBe('answer');
   });
 
-  it('knows a Codex child session on a page that omits its header', async () => {
-    const id = '019a0000-0000-7000-8000-000000000202';
-    const path = writeCodexRollout(temp.home, {
-      id,
-      startedAtMs: Date.now(),
-      records: [
-        codexSessionMeta({
-          id,
-          sessionId: '019a0000-0000-7000-8000-000000000203',
-          cwd: '/work/app',
-        }),
-        codexMessage('user', 'check the parser', 1),
+  it('labels prompts in child sessions, but not in forks', async () => {
+    const { subagentPaths } = writeClaudeSession(temp.home, {
+      cwd: '/work/app',
+      records: () => [],
+      subagents: [
+        {
+          agentId: 'abc',
+          records: (env) => [
+            claudeUser({ ...env, isSidechain: false }, 'find the parser'),
+          ],
+        },
       ],
     });
-    const page = await parseTranscript({
-      runtime: 'codex',
-      path,
-      fromOffset: 1,
+    const claude = await parseTranscript({
+      runtime: 'claude-code',
+      path: subagentPaths[0],
     });
-    expect(page.records).toHaveLength(1);
-    expect(page.messages[0].author?.kind).toBe('agent');
+    expect(claude.messages[0].author?.kind).toBe('agent');
+
+    const other = '019a0000-0000-7000-8000-000000000203';
+    const codex = async (payload: Record<string, unknown>, fromOffset = 0) => {
+      const id = '019a0000-0000-7000-8000-000000000202';
+      const meta = codexSessionMeta({ id, cwd: '/work/app', source: 'cli' });
+      const path = writeCodexRollout(temp.home, {
+        id,
+        startedAtMs: Date.parse('2026-09-20T10:00:00Z'),
+        records: [
+          { ...meta, payload: { ...meta.payload, ...payload } },
+          codexMessage('user', 'check the parser', 1),
+        ],
+      });
+      const page = await parseTranscript({
+        runtime: 'codex',
+        path,
+        fromOffset,
+      });
+      return page.messages[0].author?.kind;
+    };
+    expect(await codex({ parent_thread_id: other })).toBe('agent');
+    expect(await codex({ session_id: other, forked_from_id: other })).toBe(
+      'unmarked',
+    );
+    // Without the header the page cannot tell, and must not guess a person.
+    expect(await codex({ parent_thread_id: other }, 1)).toBe('unmarked');
   });
 });
 
@@ -200,9 +253,29 @@ describe('message times', () => {
     }
   });
 
+  it('reports Codex record times in both directions', async () => {
+    const id = '019a0000-0000-7000-8000-000000000204';
+    const path = writeCodexRollout(temp.home, {
+      id,
+      startedAtMs: Date.now(),
+      records: [
+        codexSessionMeta({ id, cwd: '/work/app' }),
+        codexMessage('user', 'one', 1),
+      ],
+    });
+    for (const fromEnd of [false, true]) {
+      const page = await parseTranscript({ runtime: 'codex', path, fromEnd });
+      expect(page.messages[0].at).toBe('2026-09-20T10:01:00.000Z');
+    }
+  });
+
   it('reports null where the runtime records no time', async () => {
     const path = writeJsonl(`${temp.root}/cursor.jsonl`, [
       { role: 'user', message: { content: [{ type: 'text', text: 'hi' }] } },
+      {
+        role: 'user',
+        message: { content: [{ type: 'tool_result', content: 'output' }] },
+      },
       { type: 'turn_ended', status: 'success' },
     ]);
     const page = await parseTranscript({ runtime: 'cursor', path });
@@ -210,5 +283,7 @@ describe('message times', () => {
       at: null,
       author: { kind: 'unmarked' },
     });
+    expect(page.messages[1]).toMatchObject({ text: 'output' });
+    expect(page.messages[1].author).toBeUndefined();
   });
 });

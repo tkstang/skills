@@ -266,7 +266,10 @@ export interface AdapterContext {
 }
 
 /** Context for `SourceAdapter.enumerate`, which produces `files` itself. */
-export type EnumerateContext = Omit<AdapterContext, 'files'>;
+export type EnumerateContext = Omit<AdapterContext, 'files'> & {
+  /** List files without reading any transcript. */
+  inventoryOnly?: boolean;
+};
 
 /** Classifies one raw record into role-tagged units. */
 export type RecordClassifier = (

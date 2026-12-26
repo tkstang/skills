@@ -76,8 +76,33 @@ describe('what the index lists', () => {
       '/work/app',
       '/work/app/tools',
     ]);
+    expect((await index({ cwd: ['/'] })).totals.sessions).toBe(3);
     const none = await index({ patterns: ['needle'], cwd: ['/work/other'] });
     expect(none).toMatchObject({ sessions: [], coverage: { complete: true } });
+  });
+
+  it('uses the folder a transcript records, wherever it is stored', async () => {
+    claude((env) => [
+      ...Array.from({ length: 300 }, () => ({ type: 'progress' })),
+      { ...claudeUser(env, 'hi'), cwd: '/work/moved' },
+    ]);
+    const id = '019a0000-0000-7000-8000-000000000302';
+    const meta = codexSessionMeta({ id, cwd: '/x' });
+    writeCodexRollout(temp.home, {
+      id,
+      startedAtMs: Date.parse('2026-09-20T10:00:00Z'),
+      records: [
+        { ...meta, payload: { ...meta.payload, cwd: undefined } },
+        { type: 'turn_context', payload: { cwd: '/work/moved' } },
+        codexMessage('user', 'hi', 2),
+      ],
+    });
+    const { sessions, coverage } = await index({ cwd: ['/work/moved'] });
+    expect(sessions.map(({ cwd }) => cwd)).toEqual([
+      '/work/moved',
+      '/work/moved',
+    ]);
+    expect(coverage.complete).toBe(true);
   });
 
   it('counts only matches and messages inside the time window', async () => {
@@ -104,10 +129,13 @@ describe('what the index lists', () => {
 
   it('separates matches in injected text from real ones', async () => {
     const skills = '<system-reminder>skills: needle</system-reminder>';
+    const notice =
+      'Delegated task "needle" [completed] in child thread t. Done.';
     claude((env) => [claudeUser(env, skills)]);
+    claude((env) => [claudeUser(env, notice)]);
     claude((env) => [claudeUser(env, skills), claudeUser(env, 'needle')]);
     const { sessions, totals } = await index({ patterns: ['needle'] });
-    expect(totals).toMatchObject({ sessions: 1, contextOnlySessions: 1 });
+    expect(totals).toMatchObject({ sessions: 1, contextOnlySessions: 2 });
     expect(sessions[0].matches).toMatchObject({ records: 1, contextOnly: 1 });
   });
 
@@ -149,9 +177,13 @@ describe('what the index lists', () => {
       { type: 'queue-operation', operation: 'dequeue' },
       claudeUser(env, 'needle'),
     ]);
-    expect((await index({ patterns: ['needle'] })).totals.authors.person).toBe(
-      1,
-    );
+    expect((await index({ patterns: ['needle'] })).totals.authors).toEqual({
+      person: 1,
+      agent: 0,
+      automatic: 0,
+      answer: 0,
+      unmarked: 0,
+    });
   });
 
   it('names a child’s direct parent and skips history copied from it', async () => {
@@ -182,6 +214,56 @@ describe('what the index lists', () => {
       matches: { records: 1 },
     });
     expect(totals.subagents).toBe(1);
+  });
+
+  it('matches a long answer in full and counts it as an answer', async () => {
+    const answer = `${'x'.repeat(600)} needle`;
+    claude((env) => [
+      claudeToolUse(env, 'ask', 'AskUserQuestion', {
+        questions: [{ question: 'Why?', header: 'Why', options: [] }],
+      }),
+      claudeUser(env, '', {
+        message: {
+          role: 'user',
+          content: [
+            { type: 'tool_result', tool_use_id: 'ask', content: answer },
+          ],
+        },
+        toolUseResult: { answers: { 'Why?': answer } },
+      }),
+    ]);
+    const { sessions } = await index({ patterns: ['needle'] });
+    expect(sessions[0]).toMatchObject({
+      authors: { answer: 1, person: 0 },
+      matches: { records: 1 },
+    });
+  });
+
+  it('counts a live and archived copy once, and says when they differ', async () => {
+    const id = '019a0000-0000-7000-8000-000000000303';
+    const copy = (archived: boolean, texts: string[], day: number) =>
+      writeCodexRollout(temp.home, {
+        id,
+        archived,
+        startedAtMs: Date.parse('2026-09-20T10:00:00Z'),
+        mtimeMs: Date.parse(`2026-09-${day}T10:00:00Z`),
+        records: [
+          codexSessionMeta({ id, cwd: '/work/app' }),
+          ...texts.map((text, n) => codexMessage('user', text, n + 1)),
+        ],
+      });
+    copy(true, ['needle'], 20);
+    copy(false, ['needle'], 21);
+    const same = await index({ patterns: ['needle'] });
+    expect(same.totals).toMatchObject({
+      sessions: 1,
+      authors: { unmarked: 1 },
+    });
+    expect(same.coverage.complete).toBe(true);
+    copy(false, ['needle', 'needle again'], 22);
+    const differ = await index({ patterns: ['needle'] });
+    expect(differ.sessions.map(({ matches }) => matches?.records)).toEqual([2]);
+    expect(differ.coverage.reasons).toEqual(['conflicting-copies']);
   });
 
   it('marks Cursor times and folders as approximate', async () => {
@@ -251,6 +333,14 @@ describe('what the index could not cover', () => {
         expect(coverage.reasons).toEqual(['source-degraded']);
       } finally {
         chmodSync(dirname(path), 0o700);
+      }
+      const store = join(temp.home, '.claude');
+      chmodSync(store, 0o000);
+      try {
+        const { coverage } = await index({ patterns: ['needle'] });
+        expect(coverage.reasons).toEqual(['source-degraded']);
+      } finally {
+        chmodSync(store, 0o700);
       }
     },
   );

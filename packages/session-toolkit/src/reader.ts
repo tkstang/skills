@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { open, realpath } from 'node:fs/promises';
 
-import { entryAuthor, isCodexChild, recordTime } from './author.js';
+import { isChildTranscript, recordAuthors, recordTime } from './author.js';
 import type { MessageAuthor } from './author.js';
 import { ToolkitError, positive, provider } from './domain.js';
 import type { Provider } from './domain.js';
@@ -271,6 +271,29 @@ function messageBoundary(
   const excludeCrossing = count(end) > limit && count(end - 1) > 0;
   return { length: excludeCrossing ? end - 1 : end, excludeCrossing };
 }
+/** Label entries together with the others from the same source record. */
+function entryAuthors(
+  runtime: Provider,
+  entries: DigestEntry[],
+  records: SourceRecord[],
+  child: boolean,
+): Map<DigestEntry, MessageAuthor> {
+  const bySource = new Map<number, DigestEntry[]>();
+  for (const entry of entries) {
+    const index = entry.sourceRecordIndex ?? entry.recordIndex;
+    const group = bySource.get(index);
+    if (group) group.push(entry);
+    else bySource.set(index, [entry]);
+  }
+  const authors = new Map<DigestEntry, MessageAuthor>();
+  for (const [index, group] of bySource)
+    recordAuthors(runtime, group, records[index].record, child).forEach(
+      (author, position) => {
+        if (author) authors.set(group[position], author);
+      },
+    );
+  return authors;
+}
 /** A stateless source-byte-bounded page. No discovery, state writes or digest slicing. */
 export async function parseTranscript(
   options: ReadOptions,
@@ -528,17 +551,23 @@ export async function parseTranscript(
           );
       }
     }
-    const childSession =
-      runtime === 'codex' && (await isCodexChild(path, before.size));
-    const messages: TranscriptPage['messages'] = normalizeEntries(
+    // Only a page that starts at byte 0 can show a Codex session's own header.
+    const child = isChildTranscript(
+      runtime,
+      path,
+      pageStart === 0 && from === 0 ? records[0]?.record : undefined,
+    );
+    const entries = normalizeEntries(
       runtime,
       records.map((row) => row.record),
       options,
-    ).map((message) => {
+    );
+    const authors = entryAuthors(runtime, entries, records, child);
+    const messages: TranscriptPage['messages'] = entries.map((message) => {
       const source = records[message.recordIndex];
       const origin =
         records[message.sourceRecordIndex ?? message.recordIndex].record;
-      const author = entryAuthor(runtime, message, origin, childSession);
+      const author = authors.get(message);
       return {
         ...message,
         recordIndex: source.recordIndex,

@@ -808,6 +808,7 @@ export function createCodexAdapter(): CodexAdapter {
         const expired = ctx.deadline != null && Date.now() >= ctx.deadline;
         if (
           needsHeader &&
+          !ctx.inventoryOnly &&
           !expired &&
           inTimeWindow(file, ctx.options.since, ctx.options.until)
         ) {

@@ -45,7 +45,11 @@ Give it at least one of `--pattern`, `--cwd`, `--since` or `--session`.
 | `matches.contextOnly`            | Records that match only in injected text.                                                                              |
 
 With `--since` or `--until`, `authors` and `matches` count only records inside the
-window, and a session with none is left out.
+window, and a session with none is left out. In a session that qualifies, records
+without a time still count. A plain calendar date for `--until` includes that whole day.
+
+A session that exists twice, for example live and archived, is listed once from its
+newest copy.
 
 Injected text, such as the list of installed skills, can contain a word in every
 session. A match there does not qualify a session; `totals.contextOnlySessions` says
@@ -59,27 +63,29 @@ records, not of events.
 `coverage.complete` is true when every supported transcript found at the start was read
 to its end. Otherwise `coverage.reasons` says why:
 
-| Reason              | Meaning                                                                      |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `source-degraded`   | A session folder or index could not be read; see the source's `note`.        |
-| `unreadable-file`   | A transcript exists but could not be read.                                   |
-| `malformed-record`  | A record was not valid JSON. An unfinished last line does not count.         |
-| `oversized-record`  | A record was larger than 64 MiB and was skipped.                             |
-| `unresolved-cwd`    | With `--cwd`, some transcripts record no folder; see `unresolvedCwd`.        |
-| `session-not-found` | A requested `--session` is not in the local stores; see `notFound`.          |
-| `deadline`          | `--deadline-ms` passed. The session being read at that moment is not listed. |
+| Reason               | Meaning                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `source-degraded`    | A session folder or index could not be read; see the source's `note`.                      |
+| `unreadable-file`    | A transcript exists but could not be read.                                                 |
+| `malformed-record`   | A record was not valid JSON. An unfinished last line does not count.                       |
+| `oversized-record`   | A record was larger than 64 MiB and was skipped.                                           |
+| `unresolved-cwd`     | With `--cwd`, some transcripts record no folder in their first 8 MiB; see `unresolvedCwd`. |
+| `conflicting-copies` | An older copy of a session has a different size; only the newest was read.                 |
+| `session-not-found`  | A requested `--session` is not in the local stores; see `notFound`.                        |
+| `deadline`           | `--deadline-ms` passed. The session being read at that moment is not listed.               |
 
 Sessions without a local transcript cannot appear, even if a provider's prompt
 history mentions them.
 
 ## Large scans and private output
 
-A scan over 2 GiB returns `E_SCAN_CONFIRMATION` with the size and file count, and
-reads no transcript in full. Narrow the scope, or authorize it with
+A scan over 2 GiB returns `E_SCAN_CONFIRMATION` with the size and file count. Until
+then, `--cwd` reads only the start of each transcript, to find its folder. Narrow the scope, or authorize it with
 `--allow-large-scan`.
 
 `--out` writes the full index to a new file that only you can read (`0600`), refuses
-an existing path, and returns totals and coverage only. Titles, folders and file
+an existing path, and returns a summary: totals, coverage, the output path, the capture
+time, and the host and store locations. Titles, folders and file
 paths can be private.
 
 ## Open one record
