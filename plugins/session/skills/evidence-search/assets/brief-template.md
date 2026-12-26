@@ -22,7 +22,7 @@
 
 ## Your sessions
 
-Your prompt names your sessions. Look them up in `sessions.json`:
+Your prompt names your sessions. Look them up in the index, `<sessions-1.json>`:
 
 - `transcriptPath` is the file to open, and `bytes` its size when it was indexed.
 - `matches.records` counts records that match the search words. `contextOnly` counts matches
@@ -32,22 +32,30 @@ Your prompt names your sessions. Look them up in `sessions.json`:
 
 ## How to read
 
-Open the file directly. `seshtk read --session` can miss sessions that exist.
+Open the file directly, always through the filter in this folder. It removes messages outside
+the agreed dates before you see them. (`seshtk read --session` can miss sessions that exist.)
 
 ```sh
 seshtk parse <transcriptPath> --runtime <runtime> --include-tool-calls --json |
-  jq '.data | {nextCursor, coverage, messages: [.messages[]
-      | {at, author: .author.kind, kind, toolName, sourceOrdinal, text}]}'
+  jq --arg since '<start, or empty>' --arg until '<end, or empty>' -f read.jq
 ```
 
-- Go forward with `--cursor <nextCursor>` and the same options until `coverage.complete` is
-  true. If the session is still running and the file changed, stop there and call it partly read.
-- Add `--include-tool-results` for short previews of results. Previews are cut. To see one
-  record in full, use `--from-offset <sourceOrdinal> --max-records 1 --max-bytes <bytes>` and
-  look at `.data.records[0].record`.
-- An empty result is not proof of success. The agent's own filter may have hidden an error,
-  so look at the recorded result.
-- Cite `sourceOrdinal` from forward reads only. Never print a whole transcript.
+- **Continue** with `--cursor <nextCursor>` and the same options. If `records` is 0 or the
+  cursor does not change, one record is larger than the page: double `--max-bytes`, starting
+  from 4000000.
+- **Cursor sessions:** read the whole file as one page with `--max-bytes <bytes>`. A turn split
+  across pages loses messages.
+- **Read in full** means `coverage.complete` is true on the last page and no page listed
+  `problems`. Otherwise it is partly read. A session that is still running and has changed is
+  partly read too.
+- **Untimed** messages may fall outside the agreed dates. Use them only if the dates do not
+  matter for the case, and say so.
+- **Results:** add `--include-tool-results` for short previews. For one record in full, use
+  `--from-offset <sourceOrdinal> --max-records 1 --max-bytes <bytes>` without the filter, only
+  for a record the filter showed you, and look at `.data.records[0].record`.
+- **An empty result is not proof of success.** The agent's own filter may have hidden an
+  error, so look at the recorded result.
+- **Cite** the `sourceOrdinal` the filter gives. Never print a whole transcript.
 
 ## Who wrote it
 
@@ -56,7 +64,8 @@ seshtk parse <transcriptPath> --runtime <runtime> --include-tool-calls --json |
 
 - `person`: the runtime recorded a human.
 - `agent`, `automatic`: not the user.
-- `answer`: the user's choice, often in the agent's words.
+- `answer`: a recorded answer to the agent's question. The agent usually wrote the wording, and
+  some answers are a timer's default. Look at the question before you call it the user's choice.
 - `unmarked`: unknown. Quote it as the user's only if the conversation supports that. If
   not, write "author unclear".
 
