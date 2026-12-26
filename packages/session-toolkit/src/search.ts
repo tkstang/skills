@@ -59,7 +59,7 @@ function resolved(input: SearchOptions) {
   compileMatcher(options.patterns, { literal: options.literal });
   return options;
 }
-function usage(error: unknown): never {
+export function usage(error: unknown): never {
   if (error instanceof UsageError)
     throw new ToolkitError(
       'E_USAGE',

@@ -5,6 +5,7 @@
     "[Seshtk CLI Skill](/user-guide/skills/seshtk-cli)",
     "cli",
     "search",
+    "session-index",
     "transcripts",
     "activity",
     "library"

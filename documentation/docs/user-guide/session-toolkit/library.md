@@ -10,7 +10,7 @@ argument parsing or response envelopes. Install it into an application running
 Node.js 22 or later:
 
 ```sh
-npm install @tkstang/session-toolkit@0.2.0
+npm install @tkstang/session-toolkit@0.3.0
 ```
 
 Import only from `@tkstang/session-toolkit`. Internal parser and activity modules
@@ -54,6 +54,7 @@ message options, and source changes.
 - `exportMarkdown()` — Select, read, and write new Markdown files.
 - `searchSessions()` — Search raw local historical evidence.
 - `estimateSearch()` — Estimate candidate files and bytes without content hits.
+- `indexSessions()` — List every matching session with dates, authors, counts, and coverage.
 - `captureActivity()` — Return sensitive full activity within a captured page.
 
 `ToolkitError` is also exported for domain errors. Check `getCapabilities()`

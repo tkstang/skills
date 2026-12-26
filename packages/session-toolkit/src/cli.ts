@@ -11,6 +11,7 @@ import { ToolkitError, provider, selector } from './domain.js';
 import { readEvidence } from './evidence.js';
 import { exportMarkdown } from './export.js';
 import { identifyCurrentTranscript } from './identity.js';
+import { indexSessions } from './index-sessions.js';
 import { parseTranscript } from './reader.js';
 import type { ReadOptions } from './reader.js';
 import {
@@ -427,6 +428,74 @@ function createProgram(output: Output, json: boolean): Command {
     else output.stdout(JSON.stringify(data, null, 2) + '\n');
   });
   search.addCommand(estimate);
+  const repeat = (value: string, previous: string[]) => [...previous, value];
+  operation(
+    'index',
+    'List every matching session with times, folders and likely authors',
+    (c) =>
+      c
+        .option(
+          '-p, --pattern <pattern>',
+          'Repeatable regex or literal pattern; optional with another scope',
+          repeat,
+          [],
+        )
+        .option('--literal', 'Match literal text instead of regex')
+        .option(
+          '--runtime <provider-or-auto>',
+          'claude-code, codex, cursor or auto',
+          'auto',
+        )
+        .option(
+          '--cwd <path>',
+          'Repeatable folder filter, including folders below; never widens',
+          repeat,
+          [],
+        )
+        .option(
+          '--session <provider:id>',
+          'Repeatable known session to include',
+          repeat,
+          [],
+        )
+        .option('--since <time>', 'Inclusive lower time bound')
+        .option('--until <time>', 'Exclusive upper time bound')
+        .option('--include-tools', 'Also match tool names, inputs and outputs')
+        .option(
+          '--allow-large-scan',
+          'Explicitly authorize scans over the byte threshold',
+        )
+        .option(
+          '--large-scan-bytes <positive-int>',
+          'Scan authorization threshold',
+          positiveInteger,
+          2147483648,
+        )
+        .option(
+          '--deadline-ms <positive-int>',
+          'Operation deadline',
+          positiveInteger,
+        )
+        .option(
+          '--out <path>',
+          'Write the full index to a new private file and return only totals',
+          path,
+        ),
+    async (o) => {
+      const index = await indexSessions({
+        ...o,
+        patterns: o.pattern as string[],
+        sessions: o.session as string[],
+      });
+      if (!o.out) return index;
+      await writeFile(o.out as string, JSON.stringify(index, null, 2) + '\n', {
+        flag: 'wx',
+        mode: 0o600,
+      });
+      const { schema, host, capturedAt, coverage, totals } = index;
+      return { schema, out: o.out, host, capturedAt, coverage, totals };
+    },
+  );
   return program;
 }
 /** Only the bin sets process.exitCode. Domain errors never expose provider content. */

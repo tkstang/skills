@@ -14,7 +14,7 @@ read a bounded transcript, or save a sanitized Markdown copy.
 Requires Node.js 22 or later. Release checks run on Node 22.0.0 and 24.
 
 ```sh
-npm install --global @tkstang/session-toolkit@0.2.0
+npm install --global @tkstang/session-toolkit@0.3.0
 seshtk --version
 seshtk search -p 'deployment failed' --literal --since 7d
 ```
@@ -67,13 +67,14 @@ flowchart TB
 
 _Mermaid updated 2026-10-30_
 
-| I want to…                    | Command                                             |
-| ----------------------------- | --------------------------------------------------- |
-| Identify this exact session   | `self-identify` — requires authoritative evidence   |
-| Find a past conversation      | `search` or `list`, then select a candidate         |
-| Read a selected conversation  | `read`                                              |
-| Save conversational Markdown  | `export` — check coverage and review before sharing |
-| Inspect raw recorded activity | `activity` — sensitive JSON                         |
+| I want to…                     | Command                                             |
+| ------------------------------ | --------------------------------------------------- |
+| Identify this exact session    | `self-identify` — requires authoritative evidence   |
+| Find a past conversation       | `search` or `list`, then select a candidate         |
+| Review a whole set of sessions | `index` — every match with dates and likely authors |
+| Read a selected conversation   | `read`                                              |
+| Save conversational Markdown   | `export` — check coverage and review before sharing |
+| Inspect raw recorded activity  | `activity` — sensitive JSON                         |
 
 If exact current identity is unavailable, historical candidates remain useful,
 but choosing one does not establish that it is the current session.
@@ -101,6 +102,7 @@ interactive checks too. See [update notices](cli.md#update-notices).
 - [Seshtk CLI Skill](../skills/seshtk-cli.md) — Ask an agent to explain or run a verified toolkit command workflow.
 - [CLI Reference](cli.md) — Commands, machine output, errors, capabilities, and update configuration.
 - [Historical Search](search.md) — Patterns, widening, scan authorization, diagnostics, and accelerators.
+- [Session Index](session-index.md) — Every matching session with dates, folders, authors, counts, and coverage.
 - [Transcripts and Export](transcripts.md) — Identity, discovery, source coordinates, bounds, evidence, and safe export.
 - [Sensitive Activity](activity.md) — Full captured records, recorded tool activity, and provider gaps.
 - [Library Reference](library.md) — Public ESM functions, types, explicit stores, and import behavior.

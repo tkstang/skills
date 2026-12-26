@@ -17,6 +17,7 @@ options supported by your installed version.
 | `list`            | Browse historical sessions by directory or time.                    | [Discovery](transcripts.md#identity-and-discovery)      |
 | `search`          | Find historical sessions from remembered text.                      | [Search](search.md)                                     |
 | `search estimate` | Estimate candidate files and bytes before searching content.        | [Scan authorization](search.md#large-scans-and-limits)  |
+| `index`           | List every matching session with dates, folders and authors.        | [Session index](session-index.md)                       |
 | `read`            | Read a provider-qualified native session ID.                        | [Bounded reads](transcripts.md#bounds-and-continuation) |
 | `parse`           | Read an explicit transcript file with a specified provider.         | [Source coordinates](transcripts.md#source-coordinates) |
 | `export`          | Save conversational Markdown to a new file or bounded batch.        | [Export safety](transcripts.md#export-safety)           |
@@ -31,6 +32,7 @@ seshtk self-identify --cwd /path/to/project --json
 seshtk list --cwd /path/to/project --since 7d --json
 seshtk search -p 'deployment failed' --literal --json
 seshtk search estimate -p 'deployment failed' --literal --json
+seshtk index -p 'deployment failed' --literal --since 7d --out ./sessions.json --json
 seshtk read --session 'codex:SESSION_ID' --max-records 100 --json
 seshtk parse /path/to/transcript.jsonl --runtime cursor --max-bytes 4000000 --json
 seshtk read --session 'codex:SESSION_ID' --evidence --json
@@ -70,9 +72,11 @@ is supported. The currently implemented IDs are:
 | Historical listing                           | `sessions.list.v1`                          |
 | Transcript reading and explicit-file parsing | `transcript.read.v1`, `transcript.parse.v1` |
 | Backward transcript paging                   | `transcript.backward.v1`                    |
+| Message times and likely authors             | `transcript.attribution.v1`                 |
 | Codex cutoff and expansion evidence          | `transcript.evidence.codex.v1`              |
 | Markdown export                              | `export.markdown.v1`                        |
 | Search and scan estimation                   | `search.v1`, `search.estimate.v1`           |
+| Complete session index                       | `index.v1`                                  |
 | Sensitive activity capture                   | `activity.v1`                               |
 
 The reported providers are `claude-code`, `codex`, and `cursor`. Exact evidence
