@@ -18,6 +18,11 @@
   silently. `seshtk-cli` 1.2.0, standalone and in `session` 0.9.5, covers the new
   command and labels and moves its verified baseline to 0.3.0.
 
+- `catch-up` 1.1.0, standalone and in `session` 0.9.8, marks each item waiting on
+  the user as Approve, Decide, Review or Do, with how long it takes them, and ends
+  with one plain `Needs you:` line per item, quickest first, in place of one
+  combined line.
+
 - `author-skill` 1.4.0 suggests a closing self-improvement step for skills run
   repeatedly against changing systems, without assuming the person running the
   skill can open pull requests against it.

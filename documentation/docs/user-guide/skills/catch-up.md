@@ -8,7 +8,7 @@ description: 'Get ready to act on a thread: where it stands, everything waiting 
 `catch-up` leaves you ready to act on a thread from one answer. It is
 instruction-only, available standalone or as Session `catch-up`. Three parts
 are always present: **where the work stands**, **everything waiting on you**
-(each decision with its options, trade-offs, and a recommendation), and the
+(each marked approve, decide, review, or do, with how long it takes you), and the
 **next steps** with one recommended next step. A briefing or progress
 report is added only when the thread needs one. It explains; it does not choose
 for you, act, or resume work.
@@ -36,13 +36,23 @@ request.
 3. **Progress**: complete, in progress, remaining, and at risk. Only when the
    work has several parts or a plan you may have lost track of.
 4. **Waiting on you**: each item labelled D1, D2 and so on so you can reply
-   "D1 B" or "D2 done". A decision gives what follows from it, any needed
-   background, every option with its benefits, costs, risks, and
-   reversibility, what actually decides it, and a recommendation; small
-   reversible choices stay short. An action only you can take, such as a
-   sign-in or a review, gets instructions, what done looks like, and what it
-   unblocks instead of invented options. When nothing waits, it says
-   "nothing".
+   "D1 B" or "D2 done", with what kind of thing it needs and how long it takes
+   you (under a minute, a few minutes, or 10+ minutes). When nothing waits, it
+   says "nothing". The kinds are:
+   - **Approve**: say yes or no to one proposed action. It states exactly what
+     you would approve, the risks, and what happens on a no.
+   - **Decide**: choose between options or answer a question. It gives any
+     needed background, every option with its benefits, costs, risks, and
+     reversibility, what actually decides it, and a recommendation; small
+     reversible choices stay short.
+   - **Review**: read, watch, or try something before work can go on. It gives
+     the criteria and what to send back.
+   - **Do**: something only you can do, such as a sign-in. It gives
+     instructions, what done looks like, and what it unblocks.
+
+   One item can take two kinds, such as **Review + Decide** for a design to
+   read before you pick a direction.
+
 5. **Next steps**: a numbered list in the recommended order. Exactly one item,
    the first, is marked as the recommended next step, even when several
    follow. Each has a priority (now, next, later, or
@@ -52,9 +62,16 @@ request.
    stands on its own: it explains any name the thread coined, says how to do
    it and what done looks like, gives the criteria for anything you must
    judge, and says whether an agent step can start now.
-6. **Needs you**: the reply it needs, such as "D1 B, D2 done", or that nothing
-   needs you. It offers "go with your recs" only when the decisions are
-   independent and easy to reverse.
+6. **Needs you**: one line for each waiting item, quickest first, with its
+   kind, time, and the reply to send, or `Needs you: nothing`. Nothing follows
+   these lines, so a tool that shows only the end of a message still shows what
+   you owe. It offers "go with your recs" only when the decisions are
+   independent and easy to reverse. For example:
+
+   ```text
+   Needs you: Approve · under a minute · D2, merge the docs fix (reply "D2 yes")
+   Needs you: Review + Decide · 10+ minutes · no rush · D1, pick a layout (reply "D1 A" or "D1 B")
+   ```
 
 A short thread whose latest message already leaves you ready to act gets a
 short answer. Closed questions are left out. When the agent went ahead without

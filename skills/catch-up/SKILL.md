@@ -6,16 +6,16 @@ compatibility: Agent Skills baseline; instruction-only. Paging back past the vis
 user-invocable: true
 metadata:
   author: Thomas Stang
-  version: '1.0.0'
+  version: '1.1.0'
 ---
 
 # Catch the user up
 
 Leave the user ready to act on this thread from your answer alone. Three parts
 are always required: where the work stands, everything waiting on the user (each
-decision with its options, trade-offs and a recommendation), and the next steps
-with one recommended next step. The briefing and progress parts appear only when
-the thread needs them. This skill explains. It does not choose for the
+marked approve, decide, review or do, with how long it takes them), and the next
+steps with one recommended next step. The briefing and progress parts appear
+only when the thread needs them. This skill explains. It does not choose for the
 user, act, or resume work.
 
 Nearby requests need a different answer:
@@ -165,9 +165,32 @@ count the rest. Include work that exists only in the session or working tree,
 such as uncommitted changes or unpushed commits.
 
 **Waiting on you.** Label each item D1, D2 and so on so the user can reply
-"D1 B" or "D2 done". There are two kinds.
+"D1 B" or "D2 done". After the label, say what kind of thing it needs and how
+long it takes the user, so they can pick what fits the time they have. List only
+what needs the user: a step you can take under existing authorization belongs in
+Next steps as yours.
 
-A **decision** is a choice between options, or an approval. For each:
+| Kind        | The user has to                                                            |
+| ----------- | -------------------------------------------------------------------------- |
+| **Approve** | say yes or no to one proposed action                                       |
+| **Decide**  | choose between options, or answer a question                               |
+| **Review**  | read, watch or try something before work can go on                         |
+| **Do**      | do something only they can, such as sign in, buy, or test on their machine |
+
+When one item takes two kinds, join them in the order they happen, such as
+**Review + Decide** for a design to read before picking a direction. Do not add
+Review for reading your own answer. Things the user can settle separately are
+separate items.
+
+The time is **under a minute**, **a few minutes** or **10+ minutes**. Count
+everything the item takes the user, such as opening and reading the document,
+and none of the work that follows. Add "no rush" when no work waits on it.
+
+For an **Approve**, state exactly what would be approved, what it unblocks, what
+happens on a no, its risks and how hard it is to undo, and whether you recommend
+it.
+
+For a **Decide**:
 
 - the decision in one sentence, and what happens once it is made;
 - the background facts needed to make sense of it, only when not already given
@@ -182,15 +205,12 @@ A **decision** is a choice between options, or an approval. For each:
 
 Give each option its strongest case and do not present the recommended one as
 free. Keep each decision proportional: a small, reversible choice gets a few
-lines, and confidence and reversibility detail is for consequential ones. When an
-approval rather than a choice is waiting, state exactly what would be approved
-and what it unblocks. When several decisions interact, say how.
+lines, and confidence and reversibility detail is for consequential ones. When
+several decisions interact, say how.
 
-An **action** is something only the user can do, such as signing in, granting
-access, reviewing or grading something, or running a step on their own machine.
-Do not invent options for it. Give what it is, exactly how to do it, what done
-looks like (and for a review or grade, the criteria and what to send back), and
-what it unblocks.
+For a **Review** or a **Do**, do not invent options. Give what it is, where it is
+or exactly how to do it, what done looks like (and for a review or grade, the
+criteria and what to send back), and what it unblocks.
 
 **Next steps.** A numbered list in the order you recommend taking them. When
 work remains, mark exactly one item, the first, as **the recommended next
@@ -228,8 +248,17 @@ evidence briefly. When blocked, name the dependency
 and the smallest action that would clear it. Do not invent follow-up work, tests
 or approval requests.
 
-End with one line: what you need from the user (for example "Reply D1 B, D2
-done"), or that nothing needs them. Offer "or 'go with your recs'" only when the
+**Needs you.** End with one plain line for each item in Waiting on you, quickest
+first, using the same kind, time and label, then the reply to send:
+
+`Needs you: <kind> · <time> · <label>, <what, in a few words> (reply "<reply>")`
+
+Write `Needs you: nothing` when nothing waits. Some tools show only the end of a
+message, or read these lines to label the thread, so keep the wording exact, use
+no bold or bullets, and write nothing after them. Where the user's instructions
+give the exact line to end with, use that line.
+
+Offer "or 'go with your recs'" just before these lines, and only when the
 decisions are independent and easy to reverse, never when one is a consequential
 approval.
 
@@ -252,7 +281,7 @@ approval.
 
 **Waiting on you:**
 
-**D1: <decision>**
+**D1 · Decide · <time>: <decision>**
 <background, when needed>
 
 - **A: <name>.** <what it means>. Pros: … Cons and risks: … Reversibility: …
@@ -260,8 +289,11 @@ approval.
 
 What decides it: … **Recommendation:** <pick, why, confidence; what would change it>
 
-**D2 (action): <what to do>.** <what it is>. <how: where and the exact steps>.
-Done when <observable result>. Unblocks <step or decision>.
+**D2 · Approve · <time>: <the exact action>.** Yes unblocks <step>. On a no,
+<what happens>. Risks and how to undo it: … **Recommendation:** <yes or no, why>
+
+**D3 · Do · <time>: <what to do>.** <what it is>. <how: where and the exact
+steps>. Done when <observable result>. Unblocks <step or decision>.
 
 **Next steps:**
 
@@ -271,7 +303,9 @@ Done when <observable result>. Unblocks <step or decision>.
 3. **Later:** <action> (<who>). <whether the agent can start it now or what it
    waits on>. Done when <result>.
 
-**Needs you:** <the reply you need, or "nothing">
+Needs you: Approve · under a minute · D2, <what> (reply "D2 yes")
+Needs you: Decide · a few minutes · D1, <what> (reply "D1 A" or "D1 B")
+Needs you: Do · 10+ minutes · no rush · D3, <what> (reply "D3 done")
 ```
 
 A side-by-side table can replace the option bullets when it is shorter. Follow
