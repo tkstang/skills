@@ -6,7 +6,7 @@ compatibility: Agent Skills baseline; instruction-only. Paging back past the vis
 user-invocable: true
 metadata:
   author: Thomas Stang
-  version: '1.1.0'
+  version: '1.2.0'
 ---
 
 # Catch the user up
@@ -251,10 +251,14 @@ evidence briefly. When blocked, name the dependency
 and the smallest action that would clear it. Do not invent follow-up work, tests
 or approval requests.
 
-**Needs you.** End with one plain line for each item in Waiting on you, quickest
-first, using the same kind, time and label, then the reply to send:
+**Needs you.** End with two plain lines for each item in Waiting on you, quickest
+first, with a blank line between items. The first has the same kind and time, the
+second the label and the reply to send:
 
-`Needs you: <kind> · <time>[ · no rush] · <label>, <what, in a few words> (reply "<reply>")`
+```text
+Needs you: <kind> · <time>[ · no rush]
+<label>, <what, in a few words> (reply "<reply>")
+```
 
 Write `Needs you: nothing` when nothing waits. Some tools show only the end of a
 message, or read these lines to label the thread, so keep the wording exact, use
@@ -306,9 +310,14 @@ steps>. Done when <observable result>. Unblocks <step or decision>.
 3. **Later:** <action> (<who>). <whether the agent can start it now or what it
    waits on>. Done when <result>.
 
-Needs you: Approve · under a minute · D2, <what> (reply "D2 yes")
-Needs you: Decide · a few minutes · D1, <what> (reply "D1 A" or "D1 B")
-Needs you: Do · 10+ minutes · no rush · D3, <what> (reply "D3 done")
+Needs you: Approve · under a minute
+D2, <what> (reply "D2 yes")
+
+Needs you: Decide · a few minutes
+D1, <what> (reply "D1 A" or "D1 B")
+
+Needs you: Do · 10+ minutes · no rush
+D3, <what> (reply "D3 done")
 ```
 
 A side-by-side table can replace the option bullets when it is shorter. Follow

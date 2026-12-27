@@ -63,15 +63,18 @@ request.
    stands on its own: it explains any name the thread coined, says how to do
    it and what done looks like, gives the criteria for anything you must
    judge, and says whether an agent step can start now.
-6. **Needs you**: one line for each waiting item, quickest first, with its
+6. **Needs you**: two lines for each waiting item, quickest first, with its
    kind, time, and the reply to send, or `Needs you: nothing`. Nothing follows
    these lines, so a tool that shows only the end of a message still shows what
    you owe. It offers "go with your recs" only when the decisions are
    independent and easy to reverse. For example:
 
    ```text
-   Needs you: Approve · under a minute · D2, merge the docs fix (reply "D2 yes")
-   Needs you: Review + Decide · 10+ minutes · no rush · D1, pick a layout (reply "D1 A" or "D1 B")
+   Needs you: Approve · under a minute
+   D2, merge the docs fix (reply "D2 yes")
+
+   Needs you: Review + Decide · 10+ minutes · no rush
+   D1, pick a layout (reply "D1 A" or "D1 B")
    ```
 
 A short thread whose latest message already leaves you ready to act gets a
