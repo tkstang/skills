@@ -5,6 +5,32 @@ plugin versions. These notes describe package content, not publication receipts.
 
 ## [Unreleased]
 
+## [0.3.1]
+
+- `list` and `read --session` find sessions in large histories. The byte budget counted
+  whole files although only the start of each is read, so a few large sessions could stop
+  discovery before it reached the rest. It now counts bytes read, up to 2 GiB for Claude
+  Code and Codex.
+- Discovery refuses a Codex file when no record at its start can be read, for example because
+  the first one is too large, instead of trusting the file name. `export --session` settles identity across the whole store before it
+  applies a folder or time filter.
+- Discovery includes archived Codex sessions. Candidates gain `archived`.
+- A session whose recorded folder was deleted can be read by its ID, and no longer makes
+  `list` report incomplete coverage.
+
+## [0.3.0]
+
+- Add `seshtk index` and `indexSessions()`: every matching session with its dates,
+  folder, size, match count and likely message authors, plus an explicit account of
+  what could not be covered. `--out` writes the rows to a private file and returns a
+  summary with totals, coverage, host and store paths.
+- In JSON output, messages from `read` and `parse` gain `at`, the time of the source record, and
+  `author`, a likely author for user-side messages. It tells messages from other
+  agents, loaded skills, notices and question answers apart from a person's text.
+  The `origin` field is unchanged.
+- `search` and `search estimate` report a source as degraded when a session folder
+  exists but cannot be read. Before, it was skipped silently.
+
 ## [0.2.0]
 
 - Read the latest page with `seshtk read --from-end` or `seshtk parse --from-end`.

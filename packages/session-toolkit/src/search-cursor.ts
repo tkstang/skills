@@ -23,6 +23,7 @@ import {
   readMetadataRecordsBounded,
 } from './provider-runtime.js';
 import { demoteRole } from './search-classify.js';
+import { noteUnreadable } from './search-jsonl.js';
 import type {
   EnumerateContext,
   Hit,
@@ -47,10 +48,14 @@ function asString(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
-async function listDir(dir: string): Promise<Dirent[]> {
+async function listDir(
+  dir: string,
+  degrade: (note: string) => void,
+): Promise<Dirent[]> {
   try {
     return await readdir(dir, { withFileTypes: true });
-  } catch {
+  } catch (error) {
+    noteUnreadable(error, degrade);
     return [];
   }
 }
@@ -144,6 +149,7 @@ export function createCursorAdapter(): SourceAdapter {
       SessionFile,
       'sessionId' | 'parentSessionId' | 'isSubagent' | 'projectSlug'
     >,
+    degrade: (note: string) => void,
   ): Promise<SessionFile | null> => {
     try {
       const stats = await stat(file);
@@ -160,7 +166,8 @@ export function createCursorAdapter(): SourceAdapter {
             : null,
         ...base,
       };
-    } catch {
+    } catch (error) {
+      noteUnreadable(error, degrade);
       return null;
     }
   };
@@ -182,14 +189,14 @@ export function createCursorAdapter(): SourceAdapter {
     async enumerate(ctx: EnumerateContext): Promise<SessionFile[]> {
       if (!ctx.roots.exists) return [];
       const files: SessionFile[] = [];
-      for (const project of await listDir(ctx.roots.root)) {
+      for (const project of await listDir(ctx.roots.root, ctx.degrade)) {
         if (!project.isDirectory()) continue;
         const transcripts = path.join(
           ctx.roots.root,
           project.name,
           'agent-transcripts',
         );
-        for (const session of await listDir(transcripts)) {
+        for (const session of await listDir(transcripts, ctx.degrade)) {
           if (!session.isDirectory()) continue;
           const dir = path.join(transcripts, session.name);
           const parent = await statSession(
@@ -200,19 +207,26 @@ export function createCursorAdapter(): SourceAdapter {
               isSubagent: false,
               projectSlug: project.name,
             },
+            ctx.degrade,
           );
           if (parent) files.push(parent);
-          const children = (await listDir(path.join(dir, 'subagents')))
+          const children = (
+            await listDir(path.join(dir, 'subagents'), ctx.degrade)
+          )
             .filter((entry) => entry.isFile() && entry.name.endsWith('.jsonl'))
             .map((entry) => entry.name)
             .toSorted();
           for (const name of children) {
-            const child = await statSession(path.join(dir, 'subagents', name), {
-              sessionId: name.slice(0, -'.jsonl'.length),
-              parentSessionId: session.name,
-              isSubagent: true,
-              projectSlug: project.name,
-            });
+            const child = await statSession(
+              path.join(dir, 'subagents', name),
+              {
+                sessionId: name.slice(0, -'.jsonl'.length),
+                parentSessionId: session.name,
+                isSubagent: true,
+                projectSlug: project.name,
+              },
+              ctx.degrade,
+            );
             if (child) files.push(child);
           }
         }

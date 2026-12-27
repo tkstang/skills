@@ -297,6 +297,8 @@ export function validateArchive(archive: string, node = process.execPath) {
       const estimate = await api.estimateSearch(searchOptions);
       assert.equal(estimate.totalFiles,1); assert.equal(estimate.incomplete,false);
       await assert.rejects(api.searchSessions({...searchOptions,largeScanBytes:1}), {code:'E_SCAN_CONFIRMATION'});
+      const index = await api.indexSessions({home,env:process.env,patterns:['archive question']});
+      assert.equal(index.totals.sessions,2); assert.equal(index.coverage.complete,true);
       const activity = await api.captureActivity({homeDir:home,session:'codex:'+id});
       assert.equal(activity.events.find(e=>e.kind==='result').result,retained);
       assert.equal(activity.events.find(e=>e.kind==='call').arguments.cmd,retained);
@@ -319,6 +321,7 @@ export function validateArchive(archive: string, node = process.execPath) {
       cli('export','--session','claude-code:'+id,'--out',join(home,'cli-export.md'));
       assert.equal(cli('search','-p','uncapped-marker','--runtime','codex','--include-tools').results.length,1);
       assert.equal(cli('search','estimate','-p','archive','--runtime','codex').totalFiles,1);
+      assert.equal(cli('index','-p','archive question').totals.sessions,2);
       assert.equal(cli('activity','--session','codex:'+id).events.find(e=>e.kind==='result').result,retained);
       cli('activity','--session','codex:'+id,'--out',join(home,'cli-activity.json'));
       assert.equal(JSON.parse(await readFile(join(home,'cli-activity.json'),'utf8')).kind,'sensitive-activity');

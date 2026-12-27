@@ -3,6 +3,7 @@ export type { Capabilities, CapabilityId, Envelope } from './capabilities.js';
 export { parseTranscript } from './reader.js';
 export type {
   ReadOptions,
+  TranscriptMessage,
   TranscriptPage,
   SourceRecord,
   ReadDiagnostic,
@@ -41,6 +42,16 @@ export type {
   EstimateResult,
   EstimateRuntime,
 } from './search.js';
+
+export { indexSessions } from './index-sessions.js';
+export type {
+  AuthorCounts,
+  IndexGap,
+  IndexOptions,
+  IndexResult,
+  IndexedSession,
+} from './index-sessions.js';
+export type { AuthorKind, MessageAuthor } from './author.js';
 
 export { captureActivity } from './activity.js';
 export type {

@@ -26,6 +26,7 @@
     - [Land PR](docs/user-guide/skills/land-pr.md) — Repair and verify a pull request, then merge its checked head and confirm the remote result.
     - [Author Skill](docs/user-guide/skills/author-skill.md) — Create, revise, migrate, or review agent skills using the target repository’s own authoring and distribution conventions.
     - [Complexity Review](docs/user-guide/skills/complexity-review.md) — Judge whether each schema, script, test, harness, agent pass, or abstraction in a plan or implementation earns its cost, and get the minimum sufficient version.
+    - [Session Evidence Search](docs/user-guide/skills/session-evidence-search.md) — Answer a question from many past sessions with sourced, checked evidence, including where things failed and what could not be established.
     - [Session Retro](docs/user-guide/skills/session-retro.md) — Review one exact frozen session episode and propose evidence-backed improvements without applying them.
     - [Session Handoff](docs/user-guide/skills/session-handoff.md) — Prepare concise evidence-grounded continuation context, with optional observer review and sanitized transcript export.
     - [Session Export Transcript](docs/user-guide/skills/session-export-transcript.md) — Export the current coding-agent session to a sanitized, branch-named Markdown transcript.
@@ -39,6 +40,7 @@
     - [Session Toolkit](docs/user-guide/session-toolkit/index.md) — Find, read, search, and export local coding-agent sessions with the seshtk CLI or typed JavaScript APIs.
     - [CLI Reference](docs/user-guide/session-toolkit/cli.md) — Choose a seshtk command, inspect supported operations, and handle JSON output, errors, and update notices.
     - [Historical Search](docs/user-guide/session-toolkit/search.md) — Find local sessions by remembered text, control scan size, and understand widening, redaction, and incomplete results.
+    - [Session Index](docs/user-guide/session-toolkit/session-index.md) — List every matching session with its dates, folder, size, match count and likely message authors.
     - [Transcripts and Export](docs/user-guide/session-toolkit/transcripts.md) — Select a session, interpret source coordinates and read coverage, continue a page, and export Markdown safely.
     - [Sensitive Activity](docs/user-guide/session-toolkit/activity.md) — Capture recorded tools, usage, and raw session records while preserving privacy boundaries, source locations, and provider gaps.
     - [Library Reference](docs/user-guide/session-toolkit/library.md) — Use the public ESM APIs to discover, read, search, export, and inspect sessions with explicit stores and identity handling.

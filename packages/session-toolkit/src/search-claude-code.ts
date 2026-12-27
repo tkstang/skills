@@ -26,7 +26,7 @@ import {
   readTailRecordsBounded,
 } from './provider-runtime.js';
 import { unitsFromEntries } from './search-classify.js';
-import { parseJsonObject, readLines } from './search-jsonl.js';
+import { noteUnreadable, parseJsonObject, readLines } from './search-jsonl.js';
 import type {
   AdapterContext,
   EnumerateContext,
@@ -65,10 +65,14 @@ function existsAs(target: string, kind: 'file' | 'dir'): boolean {
   }
 }
 
-async function listDir(dir: string): Promise<Dirent[]> {
+async function listDir(
+  dir: string,
+  degrade: (note: string) => void,
+): Promise<Dirent[]> {
   try {
     return await readdir(dir, { withFileTypes: true });
-  } catch {
+  } catch (error) {
+    noteUnreadable(error, degrade);
     return [];
   }
 }
@@ -81,6 +85,7 @@ function birthStart(birthtimeMs: number, mtimeMs: number): number | null {
 async function statSession(
   file: string,
   base: Omit<SessionFile, 'mtimeMs' | 'size' | 'createdAtMs' | 'path'>,
+  degrade: (note: string) => void,
 ): Promise<SessionFile | null> {
   try {
     const stats = await stat(file);
@@ -92,16 +97,21 @@ async function statSession(
       size: stats.size,
       createdAtMs: birthStart(stats.birthtimeMs, stats.mtimeMs),
     };
-  } catch {
+  } catch (error) {
+    noteUnreadable(error, degrade);
     return null;
   }
 }
 
 /** Recursively collect `agent-*.jsonl` files below a `subagents/` dir. */
-async function collectAgentFiles(dir: string, out: string[]): Promise<void> {
-  for (const entry of await listDir(dir)) {
+async function collectAgentFiles(
+  dir: string,
+  out: string[],
+  degrade: (note: string) => void,
+): Promise<void> {
+  for (const entry of await listDir(dir, degrade)) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) await collectAgentFiles(full, out);
+    if (entry.isDirectory()) await collectAgentFiles(full, out, degrade);
     else if (
       entry.isFile() &&
       entry.name.startsWith('agent-') &&
@@ -341,34 +351,46 @@ export function createClaudeCodeAdapter(): ClaudeCodeAdapter {
     async enumerate(ctx: EnumerateContext): Promise<SessionFile[]> {
       if (!ctx.roots.exists) return [];
       const files: SessionFile[] = [];
-      for (const project of await listDir(ctx.roots.root)) {
+      for (const project of await listDir(ctx.roots.root, ctx.degrade)) {
         if (!project.isDirectory()) continue;
         const projectDir = path.join(ctx.roots.root, project.name);
-        for (const entry of await listDir(projectDir)) {
+        for (const entry of await listDir(projectDir, ctx.degrade)) {
           const full = path.join(projectDir, entry.name);
           if (entry.isFile() && entry.name.endsWith('.jsonl')) {
             const sessionId = entry.name.slice(0, -'.jsonl'.length);
-            const file = await statSession(full, {
-              runtime: RUNTIME,
-              sessionId,
-              parentSessionId: null,
-              isSubagent: false,
-              archived: false,
-              projectSlug: project.name,
-            });
+            const file = await statSession(
+              full,
+              {
+                runtime: RUNTIME,
+                sessionId,
+                parentSessionId: null,
+                isSubagent: false,
+                archived: false,
+                projectSlug: project.name,
+              },
+              ctx.degrade,
+            );
             if (file) files.push(file);
           } else if (entry.isDirectory()) {
             const agentFiles: string[] = [];
-            await collectAgentFiles(path.join(full, 'subagents'), agentFiles);
+            await collectAgentFiles(
+              path.join(full, 'subagents'),
+              agentFiles,
+              ctx.degrade,
+            );
             for (const agentFile of agentFiles.toSorted()) {
-              const file = await statSession(agentFile, {
-                runtime: RUNTIME,
-                sessionId: path.basename(agentFile, '.jsonl'),
-                parentSessionId: entry.name,
-                isSubagent: true,
-                archived: false,
-                projectSlug: project.name,
-              });
+              const file = await statSession(
+                agentFile,
+                {
+                  runtime: RUNTIME,
+                  sessionId: path.basename(agentFile, '.jsonl'),
+                  parentSessionId: entry.name,
+                  isSubagent: true,
+                  archived: false,
+                  projectSlug: project.name,
+                },
+                ctx.degrade,
+              );
               if (file) files.push(file);
             }
           }

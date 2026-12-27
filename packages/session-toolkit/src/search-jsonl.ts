@@ -23,7 +23,8 @@ export const DEFAULT_MAX_OVERSIZE_BYTES = 32 * 1024 * 1024;
 const CHUNK_BYTES = 256 * 1024;
 
 export type LineEvent =
-  | { kind: 'line'; text: string }
+  /** `open`: the file ends without a newline after this line. */
+  | { kind: 'line'; text: string; open?: true }
   | {
       kind: 'oversize';
       /** The full line when `keepOversize` accepted it, else `null`. */
@@ -38,6 +39,8 @@ export interface ReadLinesOptions {
   /** Decide from the first bytes whether an oversize line is kept whole. */
   keepOversize?: (prefix: string) => boolean;
   maxOversizeBytes?: number;
+  /** Treat the file as ending here. */
+  maxBytes?: number;
   /** Absolute epoch-ms deadline; reading stops once it passes. */
   deadline?: number | null;
 }
@@ -102,12 +105,15 @@ export async function readLines(
   };
 
   /** Emit the buffered line; returns false when the caller stops. */
-  const finish = (): boolean => {
+  const finish = (unterminated = false): boolean => {
     if (lineBytes === 0) return true;
     let event: LineEvent | null;
     if (mode === 'normal') {
       const text = decode(parts.length === 1 ? parts[0] : Buffer.concat(parts));
-      event = text.trim() === '' ? null : { kind: 'line', text };
+      event =
+        text.trim() === ''
+          ? null
+          : { kind: 'line', text, ...(unterminated ? { open: true } : {}) };
     } else {
       event = {
         kind: 'oversize',
@@ -129,12 +135,12 @@ export async function readLines(
         timedOut = true;
         break;
       }
-      const { bytesRead: count } = await handle.read(
-        chunk,
-        0,
+      const allowed = Math.min(
         CHUNK_BYTES,
-        null,
+        (options.maxBytes ?? Infinity) - bytesRead,
       );
+      if (allowed <= 0) break;
+      const { bytesRead: count } = await handle.read(chunk, 0, allowed, null);
       if (count === 0) break;
       bytesRead += count;
       const view = chunk.subarray(0, count);
@@ -164,11 +170,24 @@ export async function readLines(
         }
       }
     }
-    if (!stopped && !timedOut && !finish()) stopped = true;
+    if (!stopped && !timedOut && !finish(true)) stopped = true;
   } finally {
     await handle.close().catch(() => {});
   }
   return { bytesRead, stopped, timedOut };
+}
+
+/**
+ * Report a store folder or file that exists but cannot be read. A missing one
+ * is normal: sessions are deleted and optional folders never created.
+ */
+export function noteUnreadable(
+  error: unknown,
+  degrade: (note: string) => void,
+): void {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (code === 'ENOENT' || code === 'ENOTDIR') return;
+  degrade('some session folders or files could not be read');
 }
 
 /** Parse one JSONL line into a plain object, or `null` when it is not one. */

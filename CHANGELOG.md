@@ -4,6 +4,20 @@
 
 ### Added
 
+- `session-evidence-search` 1.0.0, standalone and as `evidence-search` in `session` 0.9.6,
+  answers a question from many past sessions with checked evidence. It indexes the
+  sessions, asks what counts as evidence before any reader starts, reads with parallel
+  read-only agents, checks every case it uses, and reports what it
+  could not establish. It requires `seshtk` 0.3.0.
+
+- `@tkstang/session-toolkit` 0.3.0 adds `seshtk index`, which lists every matching
+  session with dates, folder, size, match count and likely message authors, and
+  reports what it could not cover. In JSON output, messages from `read` and `parse` gain a
+  time and a likely author, so text from other agents, skills and notices can be told
+  apart from the user's. `search` now reports unreadable session folders instead of skipping them
+  silently. `seshtk-cli` 1.2.0, standalone and in `session` 0.9.5, covers the new
+  command and labels and moves its verified baseline to 0.3.0.
+
 - `author-skill` 1.4.0 suggests a closing self-improvement step for skills run
   repeatedly against changing systems, without assuming the person running the
   skill can open pull requests against it.
@@ -152,6 +166,12 @@
   its SVG now has a white background to keep labels legible in both themes.
 
 ### Fixed
+
+- `@tkstang/session-toolkit` 0.3.1: `seshtk list` and `read --session` cope with
+  large histories and archived Codex sessions, and `read --session` opens a session whose
+  folder was deleted.
+  `seshtk-cli` 1.2.1 and `session-evidence-search` 1.0.1, both in `session` 0.9.7, name the
+  new version.
 
 - `consensus` 0.2.15 raises the minimum version of the experimental Droid
   provider from 1.16.0 to 1.41.0, so older installs now fail preflight

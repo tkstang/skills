@@ -52,6 +52,9 @@ The selected tiers run from less expensive sources to transcript content:
 pass is a fallback; `--no-deep` disables it. Search matches the original text,
 including full tool fields when enabled, rather than shortened read previews.
 
+To list every matching session instead of the likeliest few, use the
+[session index](session-index.md).
+
 ## Large scans and limits
 
 Estimate candidate files and bytes before authorizing an expensive content scan:
