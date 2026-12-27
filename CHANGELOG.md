@@ -163,6 +163,12 @@
 
 ### Fixed
 
+- `@tkstang/session-toolkit` 0.3.1: `seshtk list` and `read --session` cope with
+  large histories and archived Codex sessions, and `read --session` opens a session whose
+  folder was deleted.
+  `seshtk-cli` 1.2.1 and `session-evidence-search` 1.0.1, both in `session` 0.9.7, name the
+  new version.
+
 - `consensus` 0.2.15 raises the minimum version of the experimental Droid
   provider from 1.16.0 to 1.41.0, so older installs now fail preflight
   (`consensus run` itself does not check the version).

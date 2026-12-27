@@ -8,10 +8,11 @@ import type {
   DiscoveryResult,
   SessionCandidate,
 } from './discovery.js';
-import { ToolkitError, provider } from './domain.js';
+import { ToolkitError, provider, selector } from './domain.js';
 import { parseTranscript } from './reader.js';
 import type { ReadOptions, TranscriptPage } from './reader.js';
 import { sanitizeEntries } from './sanitize.js';
+import { timeBound } from './time.js';
 export interface ExportOptions extends DiscoveryOptions {
   out: string;
   match?: string;
@@ -117,23 +118,46 @@ export async function exportMarkdown(
   let candidates: SessionCandidate[],
     discovery: DiscoveryResult['coverage'] | null = null;
   if (options.session) {
-    const candidate = await resolveSession(options.session, options);
     if (
       options.runtime &&
       options.runtime !== 'auto' &&
-      provider(options.runtime) !== candidate.runtime
+      provider(options.runtime) !== selector(options.session).runtime
     )
       throw new ToolkitError(
         'E_USAGE',
         'Session/runtime conflict.',
         'Use the session provider.',
       );
-    if (options.cwd && (await realpath(options.cwd)) !== candidate.recordedCwd)
-      throw new ToolkitError(
-        'E_UNAVAILABLE',
-        'Session cwd does not match.',
-        'Use the recorded cwd or omit the cwd filter.',
-      );
+    // Report a bad time before looking for the session.
+    const now = new Date();
+    timeBound(options.since, false, now);
+    timeBound(options.until, true, now);
+    const candidate = await resolveSession(options.session, options);
+    if (
+      options.cwd ||
+      options.since !== undefined ||
+      options.until !== undefined
+    ) {
+      const matching = await listSessions({
+        homeDir: options.homeDir,
+        storeRoots: options.storeRoots,
+        budget: options.budget,
+        session: options.session,
+        cwd: options.cwd,
+        since: options.since,
+        until: options.until,
+      });
+      if (
+        !matching.candidates.some(
+          ({ transcriptPath }) => transcriptPath === candidate.transcriptPath,
+        )
+      )
+        throw new ToolkitError(
+          'E_UNAVAILABLE',
+          'Session does not match the cwd or time filter.',
+          'Use the recorded cwd or omit the filter.',
+        );
+    }
     candidates = [candidate];
   } else {
     const result = await listSessions({
