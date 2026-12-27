@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: 'Use when the user returns to a thread, or another agent asks on their behalf, and wants to be ready to act: "catch me up", "get me up to speed", "what do you need from me". Always says where the work stands, lays out everything waiting on the user with options and a recommendation, and gives ordered, self-contained next steps with one recommended. Adds a briefing or progress report only when needed. Read-only. For one part alone, use debrief, sitrep, explain-options or next-steps.'
+description: 'Use when the user returns to a thread, or another agent asks on their behalf, and wants to be ready to act: "catch me up", "get me up to speed", "what do you need from me". Always says where the work stands, lays out everything waiting on the user as approve, decide, review or do, with the time each takes, and gives ordered, self-contained next steps with one recommended. Adds a briefing or progress report only when needed. Read-only. For one part alone, use debrief, sitrep, explain-options or next-steps.'
 license: MIT
 compatibility: Agent Skills baseline; instruction-only. Paging back past the visible context optionally uses the external Session Toolkit CLI (seshtk) 0.2.0 or later; without it the skill works from the visible context.
 user-invocable: true
@@ -184,13 +184,16 @@ separate items.
 
 The time is **under a minute**, **a few minutes** or **10+ minutes**. Count
 everything the item takes the user, such as opening and reading the document,
-and none of the work that follows. Add "no rush" when no work waits on it.
+and none of the work that follows. Add "no rush" after the time when no work
+waits on it.
 
 For an **Approve**, state exactly what would be approved, what it unblocks, what
 happens on a no, its risks and how hard it is to undo, and whether you recommend
 it.
 
-For a **Decide**:
+For a **Decide** that is a plain question only the user can answer, such as which
+account they used, give the question, why the answer matters and what to reply.
+For any other **Decide**:
 
 - the decision in one sentence, and what happens once it is made;
 - the background facts needed to make sense of it, only when not already given
@@ -251,7 +254,7 @@ or approval requests.
 **Needs you.** End with one plain line for each item in Waiting on you, quickest
 first, using the same kind, time and label, then the reply to send:
 
-`Needs you: <kind> · <time> · <label>, <what, in a few words> (reply "<reply>")`
+`Needs you: <kind> · <time>[ · no rush] · <label>, <what, in a few words> (reply "<reply>")`
 
 Write `Needs you: nothing` when nothing waits. Some tools show only the end of a
 message, or read these lines to label the thread, so keep the wording exact, use

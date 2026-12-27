@@ -44,7 +44,8 @@ request.
    - **Decide**: choose between options or answer a question. It gives any
      needed background, every option with its benefits, costs, risks, and
      reversibility, what actually decides it, and a recommendation; small
-     reversible choices stay short.
+     reversible choices stay short. A plain question only you can answer gets
+     why it matters and what to reply instead.
    - **Review**: read, watch, or try something before work can go on. It gives
      the criteria and what to send back.
    - **Do**: something only you can do, such as a sign-in. It gives
