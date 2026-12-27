@@ -12,6 +12,7 @@ import { ToolkitError, provider, selector } from './domain.js';
 import { parseTranscript } from './reader.js';
 import type { ReadOptions, TranscriptPage } from './reader.js';
 import { sanitizeEntries } from './sanitize.js';
+import { timeBound } from './time.js';
 export interface ExportOptions extends DiscoveryOptions {
   out: string;
   match?: string;
@@ -127,6 +128,10 @@ export async function exportMarkdown(
         'Session/runtime conflict.',
         'Use the session provider.',
       );
+    // Report a bad time before looking for the session.
+    const now = new Date();
+    timeBound(options.since, false, now);
+    timeBound(options.until, true, now);
     const candidate = await resolveSession(options.session, options);
     if (
       options.cwd ||

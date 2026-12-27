@@ -368,6 +368,17 @@ describe('historical listing and exact identity remain separate', () => {
         (await listSessions({ homeDir: home })).coverage.reasons,
       ).toContain('codex:identity-unresolved');
     }));
+  it('ignores an empty Codex file instead of listing it by name', async () =>
+    fixture(async (home, cwd) => {
+      const dir = join(home, '.codex/sessions');
+      await put(join(dir, `rollout-${ID}.jsonl`), [
+        { type: 'session_meta', payload: { id: ID, cwd } },
+      ]);
+      await writeFile(join(dir, `rollout-${PARENT}.jsonl`), '');
+      const listed = await listSessions({ homeDir: home, runtime: 'codex' });
+      expect(listed.candidates.map(({ sessionId }) => sessionId)).toEqual([ID]);
+      expect(listed.coverage.complete).toBe(true);
+    }));
   it('never exports one of two sessions sharing an ID because of a filter', async () =>
     fixture(async (home, cwd) => {
       const gone = join(home, 'deleted-worktree');
@@ -394,6 +405,7 @@ describe('historical listing and exact identity remain separate', () => {
       ).rejects.toMatchObject({ code: 'E_UNAVAILABLE' });
       for (const [filter, code] of [
         [{ until: '' }, 'E_USAGE'],
+        [{ session: 'codex:missing', until: '' }, 'E_USAGE'],
         [{ session: 'codex:missing', runtime: 'cursor' }, 'E_USAGE'],
         [{ budget: { maxEntries: 1 } }, 'E_UNAVAILABLE'],
       ] as const)

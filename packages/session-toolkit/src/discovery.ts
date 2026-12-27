@@ -224,8 +224,9 @@ export async function listSessions(
           metadataBytesRead += read.bytesRead;
           // Codex states its ID in the first record. Without that record the file
           // name is only a claim, and it can hide another session or a copy.
-          if (runtime === 'codex' && !read.records.length && read.incomplete) {
-            reasons.add('codex:identity-unresolved');
+          // An empty file holds no session, so it hides nothing.
+          if (runtime === 'codex' && !read.records.length) {
+            if (read.incomplete) reasons.add('codex:identity-unresolved');
             continue;
           }
           const meta = extractMetaFromRecords(runtime, read.records, path);
