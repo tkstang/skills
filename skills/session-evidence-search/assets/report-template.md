@@ -39,4 +39,4 @@ Status is fixed since, still happens or can't tell.
 ## Coverage
 
 <Sessions read in full, searched, partly read, failed and skipped; gaps the index reported; computers and tools
-not searched; who read the sessions.>
+not searched; whether tool calls were read; whether the user left sessions out; who read the sessions.>

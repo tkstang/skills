@@ -8,7 +8,7 @@ disable-model-invocation: false
 user-invocable: true
 metadata:
   author: Thomas Stang
-  version: '1.0.1'
+  version: '1.1.0'
 ---
 
 # {{distribution.name}}
@@ -63,35 +63,53 @@ This step is cheap, and it lets your questions in step 2 use real numbers.
 
 4. Read the totals and coverage. On `E_SCAN_CONFIRMATION`, ask with the size before
    you add `--allow-large-scan`.
-5. Leave out this conversation and any session that belongs to this investigation.
+5. Leave out this conversation and any session that belongs to this investigation. Leave out
+   nothing else yet, whatever a folder's name suggests. The user decides that in step 2.
+6. List every project in the index by its folder, with its number of sessions and size.
 
-Stay on this computer unless the user names another. There, run that computer's own
-`seshtk index`, and keep the host with every row.
+Index only this computer until the user has said which others to include. There, run that
+computer's own `seshtk index`, and keep the host with every row.
 
 Treat match counts as a guide to where to look. They count records, including quoted
 commands, not events.
 
 ## Step 2: Agree on the evidence
 
-Send one message with the plan and two to four questions, then wait. Use the host's
+Send one message with the plan and the open questions, then wait. Use the host's
 question tool when it has one.
 
-**The plan:** how many sessions, over which dates and how large; how they are split; how
-many readers; which model and provider read them; what the index could not cover; where
-the reports go.
+**The plan:** how many sessions, over which dates and how large; the full list of projects;
+how the sessions are split; how many readers; which model and provider read them; roughly how
+many tokens that takes, as a range; what the index could not cover; where the reports go; and,
+if someone will act on the report, which other model and provider will challenge its main
+findings.
 
-**The questions:** ask only what the request and the index leave open. Suggest an answer
-to each. Choose the ones whose answers would change the brief most:
+**Always settle these two,** unless the request already does:
+
+- **What should be left out?** Show the full list of projects, and ask which other computers to
+  include. Suggest leaving out nothing. Never drop a project on your own because it looks
+  private, work-related or beside the point. If you think one does not belong, say why and ask.
+- **Should tool calls be read?** Suggest one for this question, with what it adds in tokens:
+  - _None:_ only the conversation. Enough for what people asked, decided or complained about. It
+    cannot show that a command ran.
+  - _Only the subject's:_ calls that match agreed words, such as one command. Usually enough for
+    how a tool is used and where it fails.
+  - _All:_ when the question is about how the work was done. Often the largest part of the text.
+
+**Then ask at most three more,** only what the request and the index leave open. Suggest an
+answer to each. Choose the ones whose answers would change the brief most:
 
 - What will you use the answer for, and who else will see it?
 - What would count as a strong example? What looks like one but should not count?
 - What do you already believe, and what would change your mind?
 - Which failures or complaints matter as much as the wins?
 - Did the subject change during this period, so that old failures may be fixed?
-- What is off limits, or must stay private?
+- What must stay out of the report, even if it is read?
 
-Start without waiting only when the request already names the scope and the model and no
-question about the evidence is open. Still show the plan, and say you are starting.
+Start without waiting only when the request already names the scope, the model and whether tool
+calls are read, and no question about the evidence is open. "All my sessions" settles the projects,
+not the computers: if the user has others, ask. Still show the plan with the list of projects, and
+say you are starting.
 
 Always ask before sending sessions to a provider the user has not named for this run,
 other than the one running this conversation: reading a session sends its contents
@@ -99,7 +117,8 @@ there. If the named model is not available, ask. Do not swap it.
 
 When an answer changes the scope or needs tool evidence, index again into a new file, such as
 `sessions-2.json`, and use only that one from then on. Take out every session the user put off
-limits before you assign any.
+limits before you assign any. Say in the report that the user left sessions out, and name them
+only if the user is its only reader.
 
 ## Step 3: Prepare once for every reader
 
@@ -118,6 +137,12 @@ Do shared work here, or each reader will repeat it:
 - **Who writes here.** List any marker this user's tools put on messages sent by other
   agents that `seshtk` does not already label.
 
+Then test the reading once, before any reader starts. Take a long session in which the user also
+wrote while the agent was working, run it through the exact command the readers will use, and
+compare the user's messages with the raw file or the app's own view. Every one inside the agreed
+dates must be there. If some are missing, fix that first, or tell the user what the readers will
+not see.
+
 ## Step 4: Read in parallel
 
 - Give each session exactly one primary reader. Split by size and subject, not by an equal
@@ -128,6 +153,8 @@ Do shared work here, or each reader will repeat it:
   the user's own rules for choosing models.
 - Keep each prompt short: read the brief, your sessions are these, pay extra attention to
   this, write only your own report, reply in at most 15 lines.
+- Start with one group. Correct the token range from what it used, and ask before you go on if
+  the total will be well above what the user agreed to.
 - Readers are read-only and start no agents of their own.
 
 If the host has no subagents, read the groups yourself one at a time, and say in the
@@ -138,7 +165,8 @@ report that nobody else read them.
 Do this yourself. A reader's report is a claim.
 
 1. **Account for every session:** read in full, searched, partly read, failed or skipped. Only a
-   session read in full, with no reported problems, supports "it did not happen".
+   session read in full, with no reported problems, supports "it did not happen", and only for
+   what readers could see: with tool calls off or filtered, it says nothing about hidden ones.
    Give no count before this adds up.
 2. **Merge by case ID.** Two readers reporting one case confirm where it is, not what it
    means.
@@ -162,6 +190,9 @@ Do this yourself. A reader's report is a claim.
 6. **Look for evidence against** each main finding.
 7. **Try a failure yourself** when that is safe and settles whether it still happens. Say that
    you did, and with which version.
+8. **Have the main findings challenged** when someone will act on the report. Ask a model from
+   another provider to disprove them against the sources, if the user agreed to that provider.
+   Otherwise use a fresh agent that has not seen your reasoning, and say so in the report.
 
 Remove or soften what fails. Count how many, and say which cases and numbers you checked.
 
@@ -201,10 +232,11 @@ Keep the full reports in the run folder. Your reply carries only what the questi
 ## Examples
 
 - "How do I really use the release script, and where does it fail? Last month, this repo."
-  Index the script's name with `--include-tools`, show the plan, and ask what counts as a
-  failure before any reader starts.
+  Index the script's name with `--include-tools`, show the plan, suggest reading only the
+  script's calls, and ask about that, what to leave out and what counts as a failure before any
+  reader starts.
 - "Has the new linter helped? All my repos since May. Use the small model." The scope and
-  model are named. Ask only what "helped" would look like.
+  model are named. Ask what "helped" would look like and whether tool calls are read.
 - Claude Code plugin: `/session:evidence-search where do my test runs get stuck?`
 - Codex standalone: `$session-evidence-search how do agents use our style guide?`
 - Not this skill: "Find the session where we picked the queue library."

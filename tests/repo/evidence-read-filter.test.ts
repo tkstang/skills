@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { parseTranscript } from '../../packages/session-toolkit/src/index.js';
 import {
+  claudeToolResult,
+  claudeToolUse,
   claudeUser,
   makeTempHome,
   writeClaudeSession,
@@ -37,17 +39,33 @@ describe.skipIf(!jq)('evidence-search reading filter', () => {
     path: string,
     since = '',
     until = '',
+    words = '',
   ) =>
     JSON.parse(
       execFileSync(
         'jq',
-        ['--arg', 'since', since, '--arg', 'until', until, '-f', filter],
+        [
+          '--arg',
+          'since',
+          since,
+          '--arg',
+          'until',
+          until,
+          ...(words ? ['--arg', 'words', words] : []),
+          '-f',
+          filter,
+        ],
         {
           encoding: 'utf8',
           stdio: ['pipe', 'pipe', 'pipe'],
           input: JSON.stringify({
             ok: true,
-            data: await parseTranscript({ runtime, path }),
+            data: await parseTranscript({
+              runtime,
+              path,
+              includeToolCalls: true,
+              includeToolResults: true,
+            }),
           }),
         },
       ),
@@ -124,5 +142,30 @@ describe.skipIf(!jq)('evidence-search reading filter', () => {
       },
       { role: 'assistant', sourceOrdinal: 1, untimed: true, text: 'reply' },
     ]);
+  });
+
+  it('hides only tool calls that cannot match the agreed words', async () => {
+    const { path } = writeClaudeSession(temp.home, {
+      cwd: '/work/app',
+      records: (env) => [
+        claudeUser(env, 'please publish'),
+        claudeToolUse(env, 't1', 'Bash', { command: 'relctl publish' }),
+        claudeToolUse(env, 't2', 'Bash', { command: 'git status' }),
+        claudeToolResult(env, 't2', 'clean'),
+        // The match lies in the part the preview cuts off.
+        claudeToolUse(env, 't3', 'Bash', {
+          command: `${'x'.repeat(400)} relctl status`,
+        }),
+        claudeToolUse(env, 't4', 'AskUserQuestion', {
+          questions: [{ question: 'Which color?', header: 'Color' }],
+        }),
+        claudeToolResult(env, 't4', 'Which color? Blue'),
+      ],
+    });
+    const page = await read('claude-code', path, '', '', 'relctl');
+    expect(page.hiddenTools).toBe(2);
+    expect(
+      page.messages.map((m: { sourceOrdinal: number }) => m.sourceOrdinal),
+    ).toEqual([0, 1, 4, 5, 6]);
   });
 });

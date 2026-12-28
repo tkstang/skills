@@ -29,23 +29,29 @@ Use it for questions about a pattern over time:
 
 1. **Index.** It lists the matching sessions with dates, folders, sizes and likely
    message authors. No model reads the transcripts at this point.
-2. **Agree on the evidence.** You get one message with the plan (how many sessions, how
-   they are split, which model and provider will read them, what is not covered) and
-   two to four questions, each with a suggested answer. They settle what counts as a strong
-   example, what would change your mind, and what is off limits.
+2. **Agree on the evidence.** You get one message with the plan (how many sessions, every
+   project found, how they are split, which model and provider will read them, roughly how many
+   tokens that takes, what is not covered) and a few questions, each with a suggested answer. Two
+   are always settled: what to leave out, where the suggestion is nothing, and whether tool calls
+   are read (none, only the subject's, or all). The others settle what counts as a strong example
+   and what would change your mind.
 3. **Prepare.** It writes one shared brief, with version dates and a map from app threads
-   to transcripts when the question needs them.
+   to transcripts when the question needs them. It also checks on one long session that no
+   message of yours is missing from what the readers will see.
 4. **Read.** Each session goes to one reader. One or two more may follow a single question
    across all groups. Every report starts with a short table of cases.
 5. **Check.** The lead agent opens every case it will use, the worst failure and the source of
    each headline number, checks who wrote each quote, and looks for evidence against
-   the findings.
+   the findings. When someone will act on the report, another model tries to disprove the
+   main ones, or a fresh agent if you have not agreed to another provider.
 6. **Confirm reasons.** If a case depends on why you did something, it asks you.
 7. **Report.** The answer first, then cases, failures, numbers, open questions and
    coverage.
 
-It starts reading without waiting only when your request already names the scope and
-the model and nothing about the evidence is open. It still shows the plan.
+It starts reading without waiting only when your request already names the scope, the
+model and whether tool calls are read, and nothing about the evidence is open. It still
+shows the plan. It never leaves out a project because it looks private or work-related: it
+shows the list and asks.
 
 ## How to read the report
 
@@ -67,7 +73,7 @@ nobody can attribute says "author unclear".
   `transcript.attribution.v1` [capabilities](../session-toolkit/cli.md#capabilities). If
   they are missing, the skill stops and gives the install command. It installs nothing
   without your yes.
-- It searches this computer only, unless you name another.
+- It searches this computer only, unless you say which others to include. It asks.
 - Reading a session sends its contents to the reader's model provider. The skill asks before
   using a provider you have not named, other than the one running your conversation.
 - Readers see only messages inside the dates you agreed. A local filter removes the rest first; it
