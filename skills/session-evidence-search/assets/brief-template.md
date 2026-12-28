@@ -18,7 +18,10 @@
 - **Dates and time zone:** <range; give all times in UTC>
 - **Versions of the subject:** <`versions.md`, or "has none">
 - **Threads and transcripts:** <`threads.md`, or "not needed">
-- **Leave out:** <this investigation's own sessions; anything private>
+- **Leave out:** <this investigation's own sessions; what the user chose to leave out, or "nothing
+  else">
+- **Tool calls:** <none | only those matching `<words>` | all, as the user chose. If none, never
+  add `--include-tool-calls` or `--include-tool-results`>
 
 ## Your sessions
 
@@ -36,9 +39,14 @@ Open the file directly, always through the filter in this folder. It removes mes
 the agreed dates before you see them.
 
 ```sh
-seshtk parse <transcriptPath> --runtime <runtime> --include-tool-calls --json |
+seshtk parse <transcriptPath> --runtime <runtime> <--include-tool-calls, unless none> --json |
   jq --arg since '<start, or empty>' --arg until '<end, or empty>' -f read.jq
 ```
+
+<Only when the user chose matching tool calls: add `--arg words '<words>'` before `-f`, and keep
+the next line.> `hiddenTools` counts the calls and results that did not match. Results rarely repeat
+the words, so for each call that matters, read its result in the records after it, with
+`--include-tool-results` and without `words`. Check that the result belongs to that call.
 
 - **Continue** with `--cursor <nextCursor>` and the same options. If `records` is 0 and
   `coverage.reasons` says `byte-budget`, one record is larger than the page: double
@@ -51,12 +59,13 @@ seshtk parse <transcriptPath> --runtime <runtime> --include-tool-calls --json |
   session that is still running and has changed.
 - **Untimed** messages may fall outside the agreed dates. Use them only if the dates do not
   matter for the case, and say so.
-- **Cut messages and results:** the filter shortens long messages and marks them `cut`, and
-  `--include-tool-results` gives short previews. For one record in full, use
+- **Cut messages and tool previews:** the filter shortens long messages and marks them `cut`. If
+  tool calls are in scope, calls and results are short previews: open the record before you rely
+  on one that ends in `...`, or rule it out. For one record in full, use
   `--from-offset <sourceOrdinal> --max-records 1 --max-bytes <bytes>` without the filter, only
   for a record the filter showed you, and look at `.data.records[0].record`.
 - **An empty result is not proof of success.** The agent's own filter may have hidden an
-  error, so look at the recorded result.
+  error, so look at the recorded result if tool calls are in scope.
 - **Cite** the `sourceOrdinal` the filter gives. Never print a whole transcript.
 
 ## Who wrote it

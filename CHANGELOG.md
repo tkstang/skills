@@ -4,6 +4,12 @@
 
 ### Added
 
+- `session-evidence-search` 1.1.0, standalone and in `session` 0.9.10, always settles what to
+  leave out and whether tool calls are read before any reader starts. It lists every project
+  found and suggests leaving out nothing. It also gives a token range, checks that no message of
+  the user's is missing from what readers see, and has the main findings of a report someone will act
+  on challenged by another model, or by a fresh agent.
+
 - `session-evidence-search` 1.0.0, standalone and as `evidence-search` in `session` 0.9.6,
   answers a question from many past sessions with checked evidence. It indexes the
   sessions, asks what counts as evidence before any reader starts, reads with parallel
