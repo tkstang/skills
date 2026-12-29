@@ -195,7 +195,13 @@ export async function listSessions(
             )
           )
             continue;
-          const info = await stat(path);
+          let info;
+          try {
+            info = await stat(path);
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+            throw error;
+          }
           if (
             (since !== undefined && info.mtimeMs < since) ||
             (until !== undefined && info.mtimeMs >= until)

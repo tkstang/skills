@@ -1,8 +1,15 @@
-import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
+import {
+  mkdtemp,
+  mkdir,
+  writeFile,
+  rm,
+  realpath,
+  stat,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 import {
   exportMarkdown,
@@ -10,6 +17,12 @@ import {
   listSessions,
   readTranscript,
 } from '../../packages/session-toolkit/src/index.js';
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs/promises')>();
+  return { ...fs, stat: vi.fn(fs.stat) };
+});
+
 const ID = '11111111-1111-4111-8111-111111111111';
 const PARENT = '22222222-2222-4222-8222-222222222222';
 async function fixture(run: (home: string, cwd: string) => Promise<void>) {
@@ -367,6 +380,20 @@ describe('historical listing and exact identity remain separate', () => {
       expect(
         (await listSessions({ homeDir: home })).coverage.reasons,
       ).toContain('codex:identity-unresolved');
+    }));
+  it('keeps listing sessions when a file disappears before stat', async () =>
+    fixture(async (home, cwd) => {
+      // Either file can come first in directory order.
+      for (const name of ['one', 'two'])
+        await put(join(home, `.codex/sessions/${name}.jsonl`), [
+          { type: 'session_meta', payload: { id: ID, cwd } },
+        ]);
+      vi.mocked(stat).mockRejectedValueOnce(
+        Object.assign(new Error('File disappeared'), { code: 'ENOENT' }),
+      );
+      const listed = await listSessions({ homeDir: home, runtime: 'codex' });
+      expect(listed.candidates.map(({ sessionId }) => sessionId)).toEqual([ID]);
+      expect(listed.coverage).toMatchObject({ complete: true, reasons: [] });
     }));
   it('ignores an empty Codex file instead of listing it by name', async () =>
     fixture(async (home, cwd) => {

@@ -5,6 +5,9 @@ plugin versions. These notes describe package content, not publication receipts.
 
 ## [Unreleased]
 
+- `list` and commands that open a session by ID no longer miss other sessions in a folder
+  when a file there is deleted during the scan.
+
 ## [0.3.1]
 
 - `list` and `read --session` find sessions in large histories. The byte budget counted
