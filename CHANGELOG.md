@@ -182,6 +182,9 @@
 
 ### Fixed
 
+- `seshtk list` and commands that open a session by ID no longer miss other sessions in a
+  folder when a file there is deleted during the scan.
+
 - `@tkstang/session-toolkit` 0.3.1: `seshtk list` and `read --session` cope with
   large histories and archived Codex sessions, and `read --session` opens a session whose
   folder was deleted.
