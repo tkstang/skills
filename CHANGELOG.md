@@ -112,6 +112,9 @@
 
 ### Changed
 
+- `seshtk index`, and searches that include tool output, are faster on large
+  histories. Results are unchanged.
+
 - `babysit-pr` 1.0.3 starts T3 Code's PR watch only once the real CI run shows.
   The watch counts a draft's skipped checks as passed, then never reports the
   real run on the same commit.

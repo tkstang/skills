@@ -1542,6 +1542,14 @@ describe('normalizeEntries (codex)', () => {
 // ---------------------------------------------------------------------------
 
 describe('Cursor shared control classification', () => {
+  it('recognizes JSON whitespace and an escaped wake key', () => {
+    expect(
+      parseAutomaticControlEnvelope(
+        ' \t\n\r{"session\\u005fobserver_wake":{"automatic":true,"runtime":"cursor","leaseId":"lease","pinnedPeer":"peer","range":{"fromIndex":0,"toIndex":1}}}',
+      ),
+    ).toMatchObject({ automatic: true, leaseId: 'lease' });
+  });
+
   it('parses legacy JSON and XML envelopes as record-index v1 provenance', () => {
     expect(
       parseAutomaticControlEnvelope(

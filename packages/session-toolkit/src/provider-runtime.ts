@@ -302,6 +302,7 @@ function automaticControlVersion(
 function parseAutomaticControlJsonEnvelope(
   text: string,
 ): AutomaticControlProvenance | null {
+  if (!/^[ \t\n\r]*\{/u.test(text)) return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
