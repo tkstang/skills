@@ -1,6 +1,6 @@
 ---
 title: 'Catch Up'
-description: 'Get ready to act on a thread: where it stands, everything waiting on you with options and a recommendation, and ordered next steps with one recommended. Read-only.'
+description: 'Get ready to act on a thread: where it stands, everything waiting on you with options and a recommendation, and ordered next steps with one recommended.'
 ---
 
 # Catch Up
@@ -10,8 +10,8 @@ instruction-only, available standalone or as Session `catch-up`. Three parts
 are always present: **where the work stands**, **everything waiting on you**
 (each marked approve, decide, review, or do, with how long it takes you), and the
 **next steps** with one recommended next step. A briefing or progress
-report is added only when the thread needs one. It explains; it does not choose
-for you, act, or resume work.
+report is added only when the thread needs one. The agent leaves decisions to
+you and does not resume work.
 
 ## When to use it
 
@@ -76,6 +76,14 @@ request.
    Needs you: Review + Decide · 10+ minutes · no rush
    D1, pick a layout (reply "D1 A" or "D1 B")
    ```
+
+If your app keeps questions open outside the reply, Catch Up raises each
+missing question there with the same options and recommendation. You still
+get the closing lines. Questions already open or on a page with its own Send
+button stay where they are. Snoozed items disappear from the entire reply
+until the snooze expires. Catch Up closes questions you already answered in
+the thread. An agent working on a delegated task returns waiting items to
+the agent that assigned it and omits the `Needs you:` lines.
 
 A short thread whose latest message already leaves you ready to act gets a
 short answer. Closed questions are left out. When the agent went ahead without
@@ -150,9 +158,9 @@ discovery and a useful live answer remain separate evidence.
 
 ## Limitations
 
-- It is read-only: it does not modify files, change workflow or thread state,
-  send messages, merge, or act on a recommendation, even one you approved earlier
-  for a different scope. Work that is running is reported and left running.
+- Apart from raising and closing questions, Catch Up is read-only. It leaves
+  files, workflow and thread state alone, sends no other messages and never
+  merges or acts on recommendations. Running work stays running.
 - Only messages you wrote mark where you left off; messages from other agents,
   scheduled tasks, hooks, notifications, and compaction summaries do not.
 - Its checks are bounded and read-only, and it states what it did not check.

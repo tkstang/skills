@@ -4,6 +4,10 @@
 
 ### Added
 
+- `catch-up` 1.3.0, standalone and in `session` 0.9.11, raises missing questions
+  when the host can keep them open outside the reply. It skips questions on
+  pages with a Send button and leaves snoozed items out until they are due.
+
 - `session-evidence-search` 1.1.0, standalone and in `session` 0.9.10, always settles what to
   leave out and whether tool calls are read before any reader starts. It lists every project
   found and suggests leaving out nothing. It also gives a token range, checks that no message of
