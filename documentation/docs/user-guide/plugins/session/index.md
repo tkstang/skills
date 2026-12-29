@@ -38,7 +38,7 @@ _Mermaid updated 2026-12-26_
 | Decide the next action and understand why                      | [Next Steps](../../skills/next-steps.md)                           | One recommended next step, then any others, each self-contained, with who takes it; the skill does not execute it.                                                         |
 | Understand choices the agent already offered                   | [Explain Options](../../skills/explain-options.md)                 | Context, trade-offs, and a recommendation for one pending decision; it asks you to choose and does not act.                                                                |
 | Check whether a claimed blocker or extra work is necessary     | [Must We?](../../skills/must-we.md)                                | An evidence-based verdict, the consequence of skipping it, and the smallest sufficient path; no automatic execution.                                                       |
-| Get ready to act: next steps and every decision waiting on you | [Catch Up](../../skills/catch-up.md)                               | Where it stands, each waiting decision or action with a recommendation, and ordered next steps with one recommended; a briefing or progress report when needed; read-only. |
+| Get ready to act: next steps and every decision waiting on you | [Catch Up](../../skills/catch-up.md)                               | Where it stands, each waiting decision or action with a recommendation and ordered next steps. Opens missing questions when the host can keep them open outside the reply. |
 | Keep the work moving past anything that does not need you      | [Keep It Moving (kim)](../../skills/kim.md)                        | Continued work, plain-language briefs with confidence-rated recommendations for real blockers, and irreversible actions held for confirmation.                             |
 | Let another agent or person continue the work                  | [Handoff](../../skills/session-handoff.md)                         | Portable goals, state, decisions, evidence, remaining work, and approval boundaries.                                                                                       |
 | Exchange addressed work across local sessions                  | [Messaging](../../skills/agent-messaging.md)                       | A durable inbox and shared log, with manual fallback and separately verified finite delivery.                                                                              |
@@ -160,7 +160,7 @@ in view for the plugin and its members.
 - [Next Steps](../../skills/next-steps.md) — Recommend a justified action without executing it.
 - [Explain Options](../../skills/explain-options.md) — Explain choices already offered, recommend, and ask without choosing or acting.
 - [Must We?](../../skills/must-we.md) — Evaluate a claimed requirement and recommend the smallest sufficient path without executing it.
-- [Catch Up](../../skills/catch-up.md) — Get next steps and every decision waiting on you, with options and a recommendation, read-only.
+- [Catch Up](../../skills/catch-up.md) — Get next steps and every decision waiting on you, with options and a recommendation.
 
 ### Continue or coordinate
 
