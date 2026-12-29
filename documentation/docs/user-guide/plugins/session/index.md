@@ -65,8 +65,8 @@ authorization, upholds real gates, and recommends the smallest sufficient path.
 Neither skill automatically resumes work. Catch Up combines the parts for a
 returning user: it always gives **next steps and each decision waiting on you**
 with options and a recommendation, adding a briefing or progress report only
-when the thread needs one. It is read-only, and another agent such as a
-scheduled check-in can queue it.
+when the thread needs one. Apart from raising or closing questions for you, it is
+read-only. Another agent such as a scheduled check-in can queue it.
 
 Keep It Moving (kim) is the member that acts. It **continues the work already in scope**,
 stops only on real blockers, carries them forward with confidence-rated
