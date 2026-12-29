@@ -137,10 +137,11 @@ approval as a risk, not as a closed question. Do not manufacture a decision to
 fill the section.
 
 If another agent delegated the work to you, return waiting items to that
-agent instead of asking the user. Otherwise, if the host offers a tool that
-keeps questions open outside the reply or the session instructions name one,
-check it for open and snoozed questions. Until a snooze expires, omit that
-item from the whole reply, including the `Needs you:` lines.
+agent without asking the user and omit the `Needs you:` lines. Otherwise,
+if the host offers a tool that keeps questions open outside the reply or the
+session instructions name one, check it for open and snoozed questions.
+Until a snooze expires, omit that item from the whole reply, including the
+`Needs you:` lines.
 
 Before replying, use that tool to raise one self-contained question per
 **Waiting on you** item, with the same options and recommendation. Do not
@@ -328,11 +329,11 @@ it explains a decision faster than sentences.
 
 ## After answering
 
-Raising a question for an item already waiting on the user is part of the
-catch-up and starts no new work. Otherwise stay read-only. Do not modify
-files, change workflow or thread state, send messages, merge or act on
-recommendations, even those approved for another scope. Report running work
-and leave it running.
+Using the tool to raise a question already waiting on the user or close one
+the user answered in this thread is part of the catch-up and starts no new
+work. Otherwise stay read-only. Do not modify files, change workflow or thread
+state, send messages, merge or act on recommendations, even those approved
+for another scope. Report running work and leave it running.
 
 ## Examples
 

@@ -81,8 +81,9 @@ If your app keeps questions open outside the reply, Catch Up raises each
 missing question there with the same options and recommendation. You still
 get the closing lines. Questions already open or on a page with its own Send
 button stay where they are. Snoozed items disappear from the entire reply
-until the snooze expires. An agent working on a delegated task returns
-waiting items to the agent that assigned it.
+until the snooze expires. Catch Up closes questions you already answered in
+the thread. An agent working on a delegated task returns waiting items to
+the agent that assigned it and omits the `Needs you:` lines.
 
 A short thread whose latest message already leaves you ready to act gets a
 short answer. Closed questions are left out. When the agent went ahead without
@@ -157,9 +158,9 @@ discovery and a useful live answer remain separate evidence.
 
 ## Limitations
 
-- Apart from raising questions already waiting on you, Catch Up is read-only.
-  It leaves files, workflow and thread state alone, sends no other messages
-  and never merges or acts on recommendations. Running work stays running.
+- Apart from raising and closing questions, Catch Up is read-only. It leaves
+  files, workflow and thread state alone, sends no other messages and never
+  merges or acts on recommendations. Running work stays running.
 - Only messages you wrote mark where you left off; messages from other agents,
   scheduled tasks, hooks, notifications, and compaction summaries do not.
 - Its checks are bounded and read-only, and it states what it did not check.
