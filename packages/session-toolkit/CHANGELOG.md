@@ -7,6 +7,8 @@ plugin versions. These notes describe package content, not publication receipts.
 
 - `list` and commands that open a session by ID no longer miss other sessions in a folder
   when a file there is deleted during the scan.
+- `index`, and searches that include tool output, are faster on large histories.
+  Results are unchanged.
 
 ## [0.3.1]
 
