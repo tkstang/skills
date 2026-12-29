@@ -6,7 +6,7 @@ compatibility: Agent Skills baseline; instruction-only. Paging back past the vis
 user-invocable: true
 metadata:
   author: Thomas Stang
-  version: '1.3.0'
+  version: '1.4.0'
 ---
 
 # Catch the user up
@@ -185,10 +185,11 @@ When one item takes two kinds, join them in the order they happen, such as
 Review for reading your own answer. Things the user can settle separately are
 separate items.
 
-The time is **under a minute**, **a few minutes** or **10+ minutes**. Count
-everything the item takes the user, such as opening and reading the document,
-and none of the work that follows. Add "no rush" after the time when no work
-waits on it.
+The time is **under a minute**, **1-5 minutes**, **5-15 minutes**,
+**15-30 minutes** or **30+ minutes**. Count everything the item takes the user,
+such as opening and reading the document, and none of the work that follows.
+When torn between two ranges, give the longer one. Add "no rush" after the time
+when no work waits on it.
 
 For an **Approve**, state exactly what would be approved, what it unblocks, what
 happens on a no, its risks and how hard it is to undo, and whether you recommend
@@ -316,10 +317,10 @@ steps>. Done when <observable result>. Unblocks <step or decision>.
 Needs you: Approve · under a minute
 D2, <what> (reply "D2 yes")
 
-Needs you: Decide · a few minutes
+Needs you: Decide · 1-5 minutes
 D1, <what> (reply "D1 A" or "D1 B")
 
-Needs you: Do · 10+ minutes · no rush
+Needs you: Do · 15-30 minutes · no rush
 D3, <what> (reply "D3 done")
 ```
 

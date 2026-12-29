@@ -115,6 +115,10 @@
 - `seshtk index`, and searches that include tool output, are faster on large
   histories. Results are unchanged.
 
+- `catch-up` 1.4.0, standalone and in `session` 0.9.12, gives the time an item
+  takes the user as under a minute, 1-5, 5-15, 15-30 or 30+ minutes, in place of
+  "a few minutes" and "10+ minutes", and gives the longer range when torn.
+
 - `babysit-pr` 1.0.3 starts T3 Code's PR watch only once the real CI run shows.
   The watch counts a draft's skipped checks as passed, then never reports the
   real run on the same commit.
