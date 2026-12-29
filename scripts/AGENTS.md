@@ -28,6 +28,31 @@ This scope inherits the root `AGENTS.md`. Run commands below from the repository
 - Run `pnpm exec vitest run tests/tooling/session-toolkit-selection.test.ts`.
   This helper requires no skill/plugin version bump.
 
+## Session Toolkit benchmark
+
+Run `pnpm run build:toolkit` first on macOS or Linux. The benchmark cannot
+prove that `seshtk` refuses duplicate sessions, so the discovery tests must
+pass first. Run `tiny --check` after changing CLI output.
+
+```sh
+pnpm run test:vitest tests/release/session-toolkit-discovery.test.ts
+bin=packages/session-toolkit/dist/bin.js
+node scripts/benchmark-session-toolkit.mjs tiny "$bin" "$other_bin" --check
+node scripts/benchmark-session-toolkit.mjs many
+node scripts/benchmark-session-toolkit.mjs bytes "$bin" "$other_bin" --samples 6
+```
+
+Set `other_bin` to a second build with its dependencies. Synthetic presets
+are `tiny` (24 files, 8 MiB), `many` (5000, 1600 MiB) and `bytes` (400, 1536 MiB
+with a long tail). Override `--files` and `--mib` independently. `--keep`
+retains the temporary home. An account `.sqliterc` prevents isolation.
+
+After one warm-up per command and build, fresh processes alternate AB and BA
+for an even number of rounds (default six). Check `issues` before comparing
+pairs. Timed runs keep samples when checks fail or output differs. `--check`
+runs once untimed and fails on either. Only read/index `data.capturedAt` and
+search `data.diagnostics.elapsedMs` are excluded from byte comparisons.
+
 ## Session Toolkit release tooling
 
 - `session-toolkit-package.ts` owns archive inventory/dependency inspection and
