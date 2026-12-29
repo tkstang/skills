@@ -37,7 +37,7 @@ request.
    work has several parts or a plan you may have lost track of.
 4. **Waiting on you**: each item labelled D1, D2 and so on so you can reply
    "D1 B" or "D2 done", with what kind of thing it needs and how long it takes
-   you (under a minute, a few minutes, or 10+ minutes). When nothing waits, it
+   you (under a minute, 1-5, 5-15, 15-30, or 30+ minutes). When nothing waits, it
    says "nothing". The kinds are:
    - **Approve**: say yes or no to one proposed action. It states exactly what
      you would approve, the risks, and what happens on a no.
@@ -73,7 +73,7 @@ request.
    Needs you: Approve · under a minute
    D2, merge the docs fix (reply "D2 yes")
 
-   Needs you: Review + Decide · 10+ minutes · no rush
+   Needs you: Review + Decide · 5-15 minutes · no rush
    D1, pick a layout (reply "D1 A" or "D1 B")
    ```
 
