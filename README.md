@@ -111,7 +111,7 @@ Codex, and Cursor sessions. Search past conversations, read transcripts and tool
 activity, or export Markdown for a selected session.
 
 ```bash
-npm install --global @tkstang/session-toolkit@0.3.1
+npm install --global @tkstang/session-toolkit@0.3.2
 seshtk search -p 'deployment failed' --literal
 ```
 
