@@ -112,8 +112,8 @@
 
 ### Changed
 
-- `seshtk index`, and searches that include tool output, are faster on large
-  histories. Results are unchanged.
+- `@tkstang/session-toolkit` 0.3.2: `seshtk index`, and searches that include tool output,
+  are faster on large histories. Results are unchanged.
 
 - `catch-up` 1.4.0, standalone and in `session` 0.9.12, gives the time an item
   takes the user as under a minute, 1-5, 5-15, 15-30 or 30+ minutes, in place of
@@ -189,8 +189,10 @@
 
 ### Fixed
 
-- `seshtk list` and commands that open a session by ID no longer miss other sessions in a
-  folder when a file there is deleted during the scan.
+- `@tkstang/session-toolkit` 0.3.2: `seshtk list` and commands that open a session by ID no
+  longer miss other sessions in a folder when a file there is deleted during the scan.
+  `seshtk-cli` 1.2.2 and `session-evidence-search` 1.1.1, both in `session` 0.9.13, name the
+  new version.
 
 - `@tkstang/session-toolkit` 0.3.1: `seshtk list` and `read --session` cope with
   large histories and archived Codex sessions, and `read --session` opens a session whose
